@@ -8,6 +8,26 @@ export default async function handler(req, res) {
 
   const sql = neon(process.env.DATABASE_URL);
 
+  // Public: cancel order by customer (verified by phone)
+  if (req.method === 'POST' && req.query.cancel_order === '1') {
+    const { orderId, phone } = req.body || {};
+    if (!orderId || !phone) return res.status(400).json({ error: 'Missing fields' });
+    const normalized = String(phone).replace(/\D/g, '').slice(-10);
+    if (normalized.length !== 10) return res.status(400).json({ error: 'Invalid phone' });
+    try {
+      const rows = await sql`SELECT id, payment_status, customer_phone FROM orders WHERE id = ${orderId} LIMIT 1`;
+      const order = rows[0];
+      if (!order) return res.status(404).json({ error: 'Order not found' });
+      const orderPhone = String(order.customer_phone || '').replace(/\D/g, '').slice(-10);
+      if (orderPhone !== normalized) return res.status(403).json({ error: 'Phone mismatch' });
+      if (!['pending', 'confirmed'].includes(order.payment_status)) {
+        return res.status(400).json({ error: 'Order cannot be cancelled' });
+      }
+      await sql`UPDATE orders SET payment_status = 'cancelled' WHERE id = ${orderId}`;
+      return res.json({ success: true });
+    } catch { return res.status(500).json({ error: 'Server error' }); }
+  }
+
   // Public: check if phone number has previous orders
   if (req.method === 'GET' && req.query.check_returning === '1') {
     const { phone } = req.query;
