@@ -399,7 +399,7 @@ var auth = firebase.auth();
 
 var STATE = { uid: '', phone: '', name: '', email: '', orders: [], profileName: '', profileAddress: {} };
 
-function rs(n) { return '‚Çπ' + Number(n || 0).toLocaleString('en-IN'); }
+function rs(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
 function fdate(iso) {
   if (!iso) return '';
   try { return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch(e) { return ''; }
@@ -521,7 +521,7 @@ function doForgot() {
 // ---- AUTH STATE ----
 auth.onAuthStateChanged(function(user) {
   if (user) {
-    // Logged in ‚Äî load profile then orders
+    // Logged in — load profile then orders
     STATE.uid = user.uid;
     STATE.email = user.email || '';
     db.collection('customers').doc(user.uid).get()
@@ -551,7 +551,7 @@ auth.onAuthStateChanged(function(user) {
       })
       .catch(function() { showDashboard(); });
   } else {
-    // Not logged in ‚Äî show auth
+    // Not logged in — show auth
     document.getElementById('page-loading').style.display = 'none';
     document.getElementById('auth-wrap').style.display = 'block';
     document.getElementById('dashboard').style.display = 'none';
@@ -889,13 +889,46 @@ function submitRequest(type, docId, label) {
   if (!reason) { alert('Please select a reason.'); return; }
   var btn = document.getElementById('m-submit');
   if (btn) { btn.disabled = true; btn.textContent = 'Submitting...'; }
+
+  if (reqType === 'cancel') {
+    // Cancel in Neon DB (best effort)
+    fetch('/api/orders?cancel_order=1', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: label, phone: STATE.phone })
+    }).catch(function() {});
+    // Update Firebase order status
+    db.collection('orders').doc(docId).update({
+      status: 'cancelled',
+      cancelledAt: new Date().toISOString(),
+      cancelReason: reason
+    }).catch(function() {});
+    // Log to requests
+    db.collection('requests').add({
+      type: 'cancel', orderId: label, docId: docId,
+      phone: STATE.phone, email: STATE.email, name: STATE.name,
+      reason: reason, comment: comment,
+      createdAt: new Date().toISOString(), status: 'pending'
+    }).catch(function() {});
+    // Update local state immediately
+    STATE.orders.forEach(function(o) { if (o._docId === docId) o.status = 'cancelled'; });
+    document.getElementById('modal-inner').innerHTML =
+      '<div class="modal-success">' +
+      '<div class="success-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>' +
+      '<h3>Order Cancelled</h3>' +
+      '<p>Your order has been cancelled. If you paid online, refund will be processed within 5–7 business days.</p>' +
+      '<button class="btn-primary" onclick="closeModal();renderOrders()">Done</button>' +
+      '</div>';
+    return;
+  }
+
   db.collection('requests').add({
     type: reqType, orderId: label, docId: docId,
     phone: STATE.phone, email: STATE.email, name: STATE.name,
     reason: reason, comment: comment,
     createdAt: new Date().toISOString(), status: 'pending'
   }).then(function() {
-    var typeLabel = reqType === 'cancel' ? 'cancellation' : (reqType === 'replace' ? 'replacement' : 'return');
+    var typeLabel = reqType === 'replace' ? 'replacement' : 'return';
     document.getElementById('modal-inner').innerHTML =
       '<div class="modal-success">' +
       '<div class="success-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>' +
