@@ -8,6 +8,24 @@ export default async function handler(req, res) {
 
   const sql = neon(process.env.DATABASE_URL);
 
+  // Public: check if phone number has previous orders
+  if (req.method === 'GET' && req.query.check_returning === '1') {
+    const { phone } = req.query;
+    if (!phone || !/^\d{10}$/.test(phone.replace(/\D/g, '').slice(-10))) {
+      return res.status(400).json({ error: 'Invalid phone' });
+    }
+    const normalized = phone.replace(/\D/g, '').slice(-10);
+    try {
+      const rows = await sql`
+        SELECT 1 FROM orders
+        WHERE RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', '', 'g'), 10) = ${normalized}
+          AND payment_status IN ('paid', 'cod')
+        LIMIT 1
+      `;
+      return res.json({ is_returning: rows.length > 0 });
+    } catch { return res.status(500).json({ error: 'Server error' }); }
+  }
+
   // Public: customer registration (no admin key needed)
   if (req.method === 'POST' && req.body?.type === 'register') {
     const { uid, name, email, phone } = req.body;
