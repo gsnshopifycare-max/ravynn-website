@@ -18,7 +18,9 @@ export default async function handler(req, res) {
     const isAdmin = req.headers['x-admin-key'] && req.headers['x-admin-key'] === process.env.ADMIN_KEY;
 
     if (handle) {
-      const rows = await sql`SELECT * FROM products WHERE handle = ${handle} ${isAdmin ? sql`` : sql`AND available = true`}`;
+      const rows = isAdmin
+        ? await sql`SELECT * FROM products WHERE handle = ${handle}`
+        : await sql`SELECT * FROM products WHERE handle = ${handle} AND available = true`;
       const product = rows[0] || null;
       if (product && sold === '1') {
         try {
@@ -27,10 +29,11 @@ export default async function handler(req, res) {
             WHERE payment_status IN ('paid','cod')
               AND (
                 el->>'handle' = ${handle}
-                OR (COALESCE(el->>'handle','') = '' AND (el->>'id')::int = ${product.id})
+                OR (COALESCE(el->>'handle','') = '' AND el->>'id' IS NOT NULL
+                    AND (el->>'id') ~ '^[0-9]+$' AND (el->>'id')::int = ${product.id})
               )`;
           product.sold_count = Number(sc[0]?.sold_count || 0);
-        } catch { product.sold_count = 0; }
+        } catch (e) { product.sold_count = 0; }
       }
       return res.json({ product });
     }
