@@ -939,7 +939,7 @@ document.getElementById('btn-to-shipping').addEventListener('click', async () =>
   if (appliedCoupon && appliedCoupon.not_first_order) {
     const phone = document.getElementById('inp-phone').value.trim().replace(/\D/g, '').slice(-10);
     try {
-      const chk = await fetch('/api/check-returning-customer?phone=' + phone).then(r => r.json());
+      const chk = await fetch('/api/orders?check_returning=1&phone=' + phone).then(r => r.json());
       if (!chk.is_returning) {
         appliedCoupon = null;
         var _ci = document.getElementById('co-coupon'); if (_ci) _ci.value = '';
