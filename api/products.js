@@ -26,7 +26,7 @@ export default async function handler(req, res) {
         try {
           const sc = await sql`SELECT COALESCE(SUM((el->>'qty')::int),0) AS sold_count
             FROM orders, jsonb_array_elements(items::jsonb) AS el
-            WHERE payment_status IN ('paid','cod')
+            WHERE payment_status IN ('paid','cod','pending')
               AND (
                 el->>'handle' = ${handle}
                 OR (COALESCE(el->>'handle','') = '' AND el->>'id' IS NOT NULL
