@@ -12,6 +12,7 @@ export default async function handler(req, res) {
     await sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS stock_total INTEGER`;
   } catch {}
 
+  // Public GET \u2014 no auth needed
   if (req.method === 'GET') {
     const { handle, id, admin, sold } = req.query;
     const isAdmin = req.headers['x-admin-key'] && req.headers['x-admin-key'] === process.env.ADMIN_KEY;
@@ -23,7 +24,11 @@ export default async function handler(req, res) {
         try {
           const sc = await sql`SELECT COALESCE(SUM((el->>'qty')::int),0) AS sold_count
             FROM orders, jsonb_array_elements(items::jsonb) AS el
-            WHERE payment_status IN ('paid','cod') AND el->>'handle' = ${handle}`;
+            WHERE payment_status IN ('paid','cod')
+              AND (
+                el->>'handle' = ${handle}
+                OR (COALESCE(el->>'handle','') = '' AND (el->>'id')::int = ${product.id})
+              )`;
           product.sold_count = Number(sc[0]?.sold_count || 0);
         } catch { product.sold_count = 0; }
       }
@@ -39,6 +44,7 @@ export default async function handler(req, res) {
     return res.json({ products: rows });
   }
 
+  // Write operations \u2014 admin only
   if (!process.env.ADMIN_KEY || req.headers['x-admin-key'] !== process.env.ADMIN_KEY) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
