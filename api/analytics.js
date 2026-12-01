@@ -88,16 +88,22 @@ export default async function handler(req, res) {
 
     if (type === 'stats') {
       if (hasRange) {
-        const rows = await sql`SELECT
-          COUNT(DISTINCT CASE WHEN event_type='pageview' THEN session_id END) AS visitors,
-          COUNT(CASE WHEN event_type='pageview' THEN 1 END) AS pageviews,
-          COUNT(DISTINCT CASE WHEN event_type='add_to_cart' THEN session_id END) AS add_to_cart,
-          COUNT(DISTINCT CASE WHEN event_type='checkout_start' THEN session_id END) AS checkouts,
-          COUNT(DISTINCT CASE WHEN event_type='purchase' THEN session_id END) AS purchases
-          FROM page_events WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date >= ${from}::date AND (created_at AT TIME ZONE 'Asia/Kolkata')::date <= ${to}::date`;
-        return res.json({ today: rows[0] });
+        const [rows, revRows] = await Promise.all([
+          sql`SELECT
+            COUNT(DISTINCT CASE WHEN event_type='pageview' THEN session_id END) AS visitors,
+            COUNT(CASE WHEN event_type='pageview' THEN 1 END) AS pageviews,
+            COUNT(DISTINCT CASE WHEN event_type='add_to_cart' THEN session_id END) AS add_to_cart,
+            COUNT(DISTINCT CASE WHEN event_type='checkout_start' THEN session_id END) AS checkouts,
+            COUNT(DISTINCT CASE WHEN event_type='purchase' THEN session_id END) AS purchases
+            FROM page_events WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date >= ${from}::date AND (created_at AT TIME ZONE 'Asia/Kolkata')::date <= ${to}::date`,
+          sql`SELECT COALESCE(SUM(amount),0) AS revenue, COUNT(*) AS order_count
+            FROM orders WHERE payment_status NOT IN ('cancelled','failed')
+              AND (created_at AT TIME ZONE 'Asia/Kolkata')::date >= ${from}::date
+              AND (created_at AT TIME ZONE 'Asia/Kolkata')::date <= ${to}::date`
+        ]);
+        return res.json({ today: { ...rows[0], revenue: Number(revRows[0]?.revenue || 0), order_count: Number(revRows[0]?.order_count || 0) } });
       }
-      const [tod, wk, mo] = await Promise.all([
+      const [tod, todRev, wk, mo] = await Promise.all([
         sql`SELECT
           COUNT(DISTINCT CASE WHEN event_type IN ('pageview') THEN session_id END) AS visitors,
           COUNT(CASE WHEN event_type='pageview' THEN 1 END) AS pageviews,
@@ -105,13 +111,16 @@ export default async function handler(req, res) {
           COUNT(DISTINCT CASE WHEN event_type='checkout_start' THEN session_id END) AS checkouts,
           COUNT(DISTINCT CASE WHEN event_type='purchase' THEN session_id END) AS purchases
           FROM page_events WHERE created_at >= CURRENT_DATE`,
+        sql`SELECT COALESCE(SUM(amount),0) AS revenue, COUNT(*) AS order_count
+          FROM orders WHERE payment_status NOT IN ('cancelled','failed')
+            AND created_at >= CURRENT_DATE`,
         sql`SELECT COUNT(DISTINCT CASE WHEN event_type='pageview' THEN session_id END) AS visitors,
           COUNT(CASE WHEN event_type='pageview' THEN 1 END) AS pageviews
           FROM page_events WHERE created_at >= NOW()-INTERVAL '7 days'`,
         sql`SELECT COUNT(DISTINCT CASE WHEN event_type='pageview' THEN session_id END) AS visitors
           FROM page_events WHERE created_at >= NOW()-INTERVAL '30 days'`
       ]);
-      return res.json({ today: tod[0], week: wk[0], month: mo[0] });
+      return res.json({ today: { ...tod[0], revenue: Number(todRev[0]?.revenue || 0), order_count: Number(todRev[0]?.order_count || 0) }, week: wk[0], month: mo[0] });
     }
 
     if (type === 'chart') {
