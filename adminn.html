@@ -44,25 +44,19 @@ body{font-family:'Inter',sans-serif;font-size:14px;color:#1a1a1a;background:#f1f
 .adm-header{display:none}
 
 .adm-body{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
-@media(max-width:768px){.adm-body{grid-template-columns:1fr;display:flex;flex-direction:column}}
 
 /* -- Sidebar -- */
 .adm-sidebar{background:#1a1a1a;border-right:none;padding:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
-@media(max-width:768px){.adm-sidebar{position:static;height:auto}}
 .adm-sidebar-top{padding:14px 12px 12px;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0}
 .adm-sidebar-logo-wrap{display:flex;align-items:center;gap:10px;cursor:default}
 .adm-sidebar-logo-icon{width:34px;height:34px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;letter-spacing:1px;color:#000;flex-shrink:0}
 .adm-sidebar-store-name{font-size:13px;font-weight:700;color:#fff;line-height:1.2}
 .adm-sidebar-store-url{font-size:11px;color:#6b7280;margin-top:1px}
 .adm-nav{display:flex;flex-direction:column;padding:8px 0;flex:1}
-@media(max-width:768px){.adm-nav{flex-direction:row;overflow-x:auto;padding:0}}
 .adm-nav-section{font-size:10px;font-weight:600;color:#4b5563;letter-spacing:.8px;text-transform:uppercase;padding:14px 14px 4px;flex-shrink:0}
-@media(max-width:768px){.adm-nav-section{display:none}}
 .adm-nav-btn{background:none;border:none;text-align:left;padding:7px 10px;margin:1px 8px;font-size:13px;font-weight:500;color:#9ca3af;cursor:pointer;display:flex;align-items:center;gap:9px;white-space:nowrap;border-radius:7px;width:calc(100% - 16px);transition:all .15s}
-@media(max-width:768px){.adm-nav-btn{border-radius:0;margin:0;width:auto;border-bottom:2px solid transparent;flex:0 0 auto;padding:12px 14px}}
 .adm-nav-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
 .adm-nav-btn.active{color:#fff;background:rgba(255,255,255,.12)}
-@media(max-width:768px){.adm-nav-btn.active{background:transparent;border-bottom-color:#fff}}
 .adm-nav-btn svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
 .adm-nav-btn.active svg{opacity:1}
 .adm-nav-btn:hover svg{opacity:1}
@@ -73,7 +67,6 @@ body{font-family:'Inter',sans-serif;font-size:14px;color:#1a1a1a;background:#f1f
 
 /* -- Content -- */
 .adm-content{padding:24px 28px;width:100%;background:#f1f2f4;min-height:100vh}
-@media(max-width:768px){.adm-content{padding:16px}}
 .adm-tab{display:none}
 .adm-tab.active{display:block}
 .adm-section-title{font-size:20px;font-weight:700;margin-bottom:4px;color:#111}
@@ -81,7 +74,6 @@ body{font-family:'Inter',sans-serif;font-size:14px;color:#1a1a1a;background:#f1f
 
 /* -- Stat rows -- */
 .adm-stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
-@media(max-width:768px){.adm-stat-row{grid-template-columns:repeat(2,1fr)}}
 .adm-stat{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px 20px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
 .adm-stat-val{font-size:24px;font-weight:700;margin-bottom:4px;color:#111}
 .adm-stat-label{font-size:11px;color:#6b7280;letter-spacing:.3px;text-transform:uppercase}
@@ -145,7 +137,6 @@ body{font-family:'Inter',sans-serif;font-size:14px;color:#1a1a1a;background:#f1f
 .chart-range-btn:hover{background:#e5e7eb}
 .chart-range-btn.active{background:#111;color:#fff}
 .analytics-two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:700px){.analytics-two-col{grid-template-columns:1fr}}
 /* -- Date filter -- */
 .ana-date-filter{display:flex;align-items:center;gap:6px;margin-bottom:20px;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,0.04)}
 .ana-df-btn{padding:5px 13px;border:none;background:transparent;border-radius:7px;font-size:13px;cursor:pointer;font-weight:500;color:#374151;transition:all .15s;white-space:nowrap}
@@ -163,12 +154,11 @@ body{font-family:'Inter',sans-serif;font-size:14px;color:#1a1a1a;background:#f1f
 .ana-live-sep{width:1px;height:26px;background:#e5e7eb;margin:0 6px}
 .ana-traffic-stats{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:16px}
 @media(max-width:1100px){.ana-traffic-stats{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:700px){.ana-traffic-stats{grid-template-columns:repeat(2,1fr)}}
 .ana-tstat{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,0.04)}
 .ana-tstat-val{font-size:20px;font-weight:700;margin-bottom:3px;color:#111}
 .ana-tstat-lbl{font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px}
 .ana-three-col{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;margin-bottom:16px}
-@media(max-width:900px){.ana-three-col{grid-template-columns:1fr}}
+@media(min-width:769px) and (max-width:1100px){.ana-three-col{grid-template-columns:1fr}}
 .ana-funnel{display:flex;flex-direction:column;gap:8px}
 .ana-funnel-step{display:flex;align-items:center;gap:10px}
 .ana-funnel-label{font-size:12px;color:#888;width:120px;flex-shrink:0}
@@ -220,7 +210,6 @@ input:checked+.disc-slider:before{transform:translateX(16px)}
 
 /* -- Shipping settings -- */
 .ship-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px}
-@media(max-width:600px){.ship-grid{grid-template-columns:1fr}}
 .ship-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .ship-card-title{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#6b7280;margin-bottom:6px}
 .ship-card-desc{font-size:12px;color:#9ca3af;margin-bottom:12px}
@@ -319,6 +308,111 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
 .img-thumb-remove{position:absolute;top:-6px;right:-6px;width:18px;height:18px;background:#e53e3e;color:#fff;border:none;border-radius:50%;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
 .img-thumb-loading{width:60px;height:60px;background:#f5f5f5;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#aaa;border:1px solid #e8e8e8}
 .cloudinary-notice{font-size:11px;color:#f59e0b;background:#fffbeb;border:1px solid #fde68a;padding:6px 10px;border-radius:4px;margin-bottom:8px;display:none}
+
+/* ===== MOBILE OPTIMIZATION ===== */
+@media(max-width:768px){
+
+  /* -- Layout: sidebar becomes fixed bottom nav bar -- */
+  .adm-body{display:block;min-height:100vh}
+
+  .adm-sidebar{
+    position:fixed;bottom:0;left:0;right:0;
+    height:auto;flex-direction:row;
+    z-index:150;overflow:visible;
+    border-top:1px solid rgba(255,255,255,.12);
+    box-shadow:0 -4px 20px rgba(0,0,0,.3);
+  }
+  .adm-sidebar-top{display:none}
+  .adm-sidebar-bottom{display:none}
+
+  /* Scrollable nav row */
+  .adm-nav{
+    flex-direction:row;overflow-x:auto;
+    padding:4px 4px 0;width:100%;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    justify-content:flex-start;flex:1
+  }
+  .adm-nav::-webkit-scrollbar{display:none}
+  .adm-nav-section{display:none}
+
+  /* Nav buttons: icon on top, tiny label below */
+  .adm-nav-btn{
+    flex-direction:column;gap:3px;
+    padding:7px 10px 9px;font-size:10px;font-weight:600;
+    align-items:center;text-align:center;
+    min-width:60px;border-radius:0;margin:0;
+    width:auto;white-space:nowrap;
+    border-bottom:none;border-top:2px solid transparent;
+    flex:1 0 auto;letter-spacing:.2px
+  }
+  .adm-nav-btn.active{background:rgba(255,255,255,.12);border-top-color:#fff}
+  .adm-nav-btn svg{width:19px;height:19px;opacity:.75}
+  .adm-nav-btn.active svg,.adm-nav-btn:hover svg{opacity:1}
+  .nav-badge{margin-left:0;margin-top:2px;font-size:9px;padding:1px 5px}
+
+  /* Content: pad bottom so bottom nav doesn't cover last item */
+  .adm-content{padding:14px 14px 80px}
+
+  /* Section header */
+  .adm-section-title{font-size:17px}
+
+  /* -- Stat cards -- */
+  .adm-stat-row{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+  .adm-stat{padding:12px 14px}
+  .adm-stat-val{font-size:20px}
+
+  /* -- Tables: horizontal scroll -- */
+  .adm-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .adm-table{min-width:600px}
+
+  /* -- Filter row -- */
+  .adm-filter-row{flex-wrap:wrap;gap:4px;padding:8px 10px}
+  .adm-filter-btn{padding:5px 10px;font-size:12px}
+  .adm-search{margin-left:0;min-width:0;width:100%;margin-top:4px;order:99}
+
+  /* -- Order drawer: full width -- */
+  .adm-drawer{width:100vw;right:-100vw}
+  .adm-drawer.open{right:0}
+  .adm-drawer h3{font-size:14px}
+
+  /* -- Analytics: compact -- */
+  .analytics-chart-card{padding:14px 12px}
+  .ana-date-filter{gap:4px;padding:8px 10px}
+  .ana-df-btn{padding:5px 9px;font-size:11px}
+  .ana-df-sep{display:none}
+  .ana-df-input{font-size:11px;padding:4px 7px}
+  .ana-live-bar{flex-wrap:wrap;gap:8px;padding:12px 14px}
+  .ana-live-num{font-size:20px}
+  .ana-traffic-stats{grid-template-columns:repeat(2,1fr);gap:8px}
+  .ana-tstat{padding:11px 12px}
+  .ana-tstat-val{font-size:17px}
+  .ana-three-col{grid-template-columns:1fr}
+
+  /* -- Product modal: slides up from bottom -- */
+  .prod-modal-overlay{padding:0;align-items:flex-end}
+  .prod-modal{max-height:95vh;border-radius:16px 16px 0 0;padding:20px 16px}
+  .prod-field-row{grid-template-columns:1fr}
+
+  /* -- Disc form -- */
+  .disc-form-row{grid-template-columns:1fr 1fr}
+
+  /* -- Ship grid -- */
+  .ship-grid{grid-template-columns:1fr}
+
+  /* -- Fulfill row -- */
+  .fulfill-row{flex-direction:column;align-items:stretch}
+  .fulfill-input{min-width:0}
+  .fulfill-btn{width:100%;justify-content:center;display:flex}
+
+  /* -- Analytics two-col -- */
+  .analytics-two-col{grid-template-columns:1fr}
+
+  /* -- Drawer cards -- */
+  .adm-drawer-card{padding:12px 14px}
+
+  /* -- Login screen -- */
+  .login-box{margin:16px;padding:28px 20px}
+}
 </style>
 </head>
 <body>
