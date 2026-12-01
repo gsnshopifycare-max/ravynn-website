@@ -399,6 +399,8 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
           <div class="ana-tstat"><div class="ana-tstat-val" id="ana-today-atc">-</div><div class="ana-tstat-lbl">Add to Cart</div></div>
           <div class="ana-tstat"><div class="ana-tstat-val" id="ana-today-co">-</div><div class="ana-tstat-lbl">Checkouts</div></div>
           <div class="ana-tstat"><div class="ana-tstat-val" id="ana-today-pur">-</div><div class="ana-tstat-lbl">Purchases</div></div>
+          <div class="ana-tstat" style="border-left:2px solid #000;padding-left:12px;margin-left:4px"><div class="ana-tstat-val" id="ana-today-rev" style="color:#1a7a3c">-</div><div class="ana-tstat-lbl">Revenue</div></div>
+          <div class="ana-tstat"><div class="ana-tstat-val" id="ana-today-orders">-</div><div class="ana-tstat-lbl">Orders</div></div>
         </div>
 
         <!-- Visitor chart -->
@@ -1580,6 +1582,8 @@ async function loadTrafficAnalytics() {
     document.getElementById('ana-today-atc').textContent = fmt2(t.add_to_cart);
     document.getElementById('ana-today-co').textContent  = fmt2(t.checkouts);
     document.getElementById('ana-today-pur').textContent = fmt2(t.purchases);
+    document.getElementById('ana-today-rev').textContent = '₹' + Number(t.revenue||0).toLocaleString('en-IN');
+    document.getElementById('ana-today-orders').textContent = fmt2(t.order_count);
 
     // Traffic chart (default 7d)
     setTrafficRange(7, document.querySelector('.traf-range.active'));
