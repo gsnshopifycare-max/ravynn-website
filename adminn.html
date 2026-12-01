@@ -26,7 +26,7 @@ src="https://www.facebook.com/tr?id=1870549064107037&ev=PageView&noscript=1"
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',sans-serif;font-size:14px;color:#1a1a1a;background:#f5f5f5;min-height:100vh}
+body{font-family:'Inter',sans-serif;font-size:14px;color:#1a1a1a;background:#f1f2f4;min-height:100vh}
 
 /* -- Login -- */
 #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff}
@@ -41,115 +41,133 @@ body{font-family:'Inter',sans-serif;font-size:14px;color:#1a1a1a;background:#f5f
 
 /* -- Admin shell -- */
 #admin-panel{display:none;min-height:100vh}
-.adm-header{background:#000;color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
-.adm-logo{font-size:14px;font-weight:800;letter-spacing:4px}
-.adm-header-right{margin-left:auto;display:flex;align-items:center;gap:12px}
-.adm-logout{background:rgba(255,255,255,.1);border:none;color:#fff;padding:6px 14px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;letter-spacing:.5px}
-.adm-logout:hover{background:rgba(255,255,255,.2)}
+.adm-header{display:none}
 
-.adm-body{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 56px)}
+.adm-body{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
 @media(max-width:768px){.adm-body{grid-template-columns:1fr;display:flex;flex-direction:column}}
 
 /* -- Sidebar -- */
-.adm-sidebar{background:#fff;border-right:1px solid #e8e8e8;padding:24px 0}
-@media(max-width:768px){.adm-sidebar{padding:0;border-right:none;border-bottom:1px solid #e8e8e8}}
-.adm-nav{display:flex;flex-direction:column}
-@media(max-width:768px){.adm-nav{flex-direction:row;overflow-x:auto}}
-.adm-nav-btn{background:none;border:none;text-align:left;padding:12px 20px;font-size:13px;font-weight:600;color:#666;cursor:pointer;display:flex;align-items:center;gap:10px;white-space:nowrap;border-left:3px solid transparent;transition:all .15s}
-@media(max-width:768px){.adm-nav-btn{border-left:none;border-bottom:3px solid transparent;flex:0 0 auto}}
-.adm-nav-btn:hover{color:#000;background:#f5f5f5}
-.adm-nav-btn.active{color:#000;background:#f5f5f5;border-left-color:#000}
-@media(max-width:768px){.adm-nav-btn.active{border-left-color:transparent;border-bottom-color:#000}}
-.adm-nav-btn svg{width:16px;height:16px;flex-shrink:0}
+.adm-sidebar{background:#1a1a1a;border-right:none;padding:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+@media(max-width:768px){.adm-sidebar{position:static;height:auto}}
+.adm-sidebar-top{padding:14px 12px 12px;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0}
+.adm-sidebar-logo-wrap{display:flex;align-items:center;gap:10px;cursor:default}
+.adm-sidebar-logo-icon{width:34px;height:34px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;letter-spacing:1px;color:#000;flex-shrink:0}
+.adm-sidebar-store-name{font-size:13px;font-weight:700;color:#fff;line-height:1.2}
+.adm-sidebar-store-url{font-size:11px;color:#6b7280;margin-top:1px}
+.adm-nav{display:flex;flex-direction:column;padding:8px 0;flex:1}
+@media(max-width:768px){.adm-nav{flex-direction:row;overflow-x:auto;padding:0}}
+.adm-nav-section{font-size:10px;font-weight:600;color:#4b5563;letter-spacing:.8px;text-transform:uppercase;padding:14px 14px 4px;flex-shrink:0}
+@media(max-width:768px){.adm-nav-section{display:none}}
+.adm-nav-btn{background:none;border:none;text-align:left;padding:7px 10px;margin:1px 8px;font-size:13px;font-weight:500;color:#9ca3af;cursor:pointer;display:flex;align-items:center;gap:9px;white-space:nowrap;border-radius:7px;width:calc(100% - 16px);transition:all .15s}
+@media(max-width:768px){.adm-nav-btn{border-radius:0;margin:0;width:auto;border-bottom:2px solid transparent;flex:0 0 auto;padding:12px 14px}}
+.adm-nav-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+.adm-nav-btn.active{color:#fff;background:rgba(255,255,255,.12)}
+@media(max-width:768px){.adm-nav-btn.active{background:transparent;border-bottom-color:#fff}}
+.adm-nav-btn svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
+.adm-nav-btn.active svg{opacity:1}
+.adm-nav-btn:hover svg{opacity:1}
+.nav-badge{margin-left:auto;background:#2563eb;color:#fff;border-radius:10px;font-size:10px;font-weight:700;padding:1px 7px;min-width:20px;text-align:center;flex-shrink:0}
+.adm-sidebar-bottom{padding:8px;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.adm-sidebar-logout{background:none;border:none;color:#9ca3af;font-size:13px;font-weight:500;cursor:pointer;padding:8px 10px;border-radius:7px;width:100%;text-align:left;display:flex;align-items:center;gap:9px;transition:all .15s}
+.adm-sidebar-logout:hover{color:#fff;background:rgba(255,255,255,.08)}
 
 /* -- Content -- */
-.adm-content{padding:28px 32px;max-width:1100px}
-@media(max-width:768px){.adm-content{padding:20px 16px}}
+.adm-content{padding:24px 28px;width:100%;background:#f1f2f4;min-height:100vh}
+@media(max-width:768px){.adm-content{padding:16px}}
 .adm-tab{display:none}
 .adm-tab.active{display:block}
-.adm-section-title{font-size:18px;font-weight:700;margin-bottom:6px}
-.adm-section-sub{font-size:13px;color:#888;margin-bottom:24px}
+.adm-section-title{font-size:20px;font-weight:700;margin-bottom:4px;color:#111}
+.adm-section-sub{font-size:13px;color:#6b7280;margin-bottom:20px}
 
 /* -- Stat rows -- */
 .adm-stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
 @media(max-width:768px){.adm-stat-row{grid-template-columns:repeat(2,1fr)}}
-.adm-stat{background:#fff;border:1px solid #e8e8e8;border-radius:6px;padding:16px 18px}
-.adm-stat-val{font-size:22px;font-weight:700;margin-bottom:4px}
-.adm-stat-label{font-size:11px;color:#888;letter-spacing:.5px;text-transform:uppercase}
+.adm-stat{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px 20px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.adm-stat-val{font-size:24px;font-weight:700;margin-bottom:4px;color:#111}
+.adm-stat-label{font-size:11px;color:#6b7280;letter-spacing:.3px;text-transform:uppercase}
 
 /* -- Tables -- */
-.adm-table-wrap{background:#fff;border:1px solid #e8e8e8;border-radius:6px;overflow:hidden}
+.adm-table-wrap{background:#fff;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
 .adm-table{width:100%;border-collapse:collapse}
-.adm-table th{background:#f5f5f5;padding:11px 14px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#888;white-space:nowrap}
-.adm-table td{padding:12px 14px;border-top:1px solid #f0f0f0;font-size:13px;vertical-align:top}
-.adm-table tr:hover td{background:#fafafa;cursor:pointer}
-.adm-badge{display:inline-block;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.5px}
-.badge-paid{background:#e8f5e9;color:#2d7a3e}
-.badge-pending{background:#fff8e1;color:#b45309}
-.badge-failed{background:#fef2f2;color:#e53e3e}
-.badge-shipped{background:#e3f2fd;color:#1565c0}
-.badge-unfulfilled{background:#f5f5f5;color:#888}
-.adm-empty{text-align:center;padding:60px 20px;color:#aaa;font-size:14px}
-.adm-loading{text-align:center;padding:40px;color:#aaa}
+.adm-table th{background:#f9fafb;padding:11px 16px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:#6b7280;white-space:nowrap}
+.adm-table td{padding:13px 16px;border-top:1px solid #f3f4f6;font-size:13px;vertical-align:middle;color:#111}
+.adm-table tr:hover td{background:#f9fafb;cursor:pointer}
+.adm-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.2px}
+.badge-paid{background:#dcfce7;color:#15803d}
+.badge-pending{background:#fef9c3;color:#a16207}
+.badge-failed,.badge-cancelled{background:#fee2e2;color:#dc2626}
+.badge-shipped{background:#dbeafe;color:#1d4ed8}
+.badge-unfulfilled{background:#f3f4f6;color:#6b7280}
+.badge-confirmed{background:#ede9fe;color:#7c3aed}
+.adm-empty{text-align:center;padding:60px 20px;color:#9ca3af;font-size:14px}
+.adm-loading{text-align:center;padding:40px;color:#9ca3af}
 
 /* -- Filter row -- */
-.adm-filter-row{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
-.adm-filter-btn{background:#fff;border:1.5px solid #e8e8e8;padding:7px 16px;font-size:12px;font-weight:600;border-radius:4px;cursor:pointer;letter-spacing:.5px;transition:all .15s}
-.adm-filter-btn:hover,.adm-filter-btn.active{background:#000;color:#fff;border-color:#000}
-.adm-search{border:1.5px solid #e8e8e8;padding:7px 14px;border-radius:4px;font-size:13px;font-family:inherit;outline:none;min-width:200px;margin-left:auto}
-.adm-search:focus{border-color:#000}
+.adm-filter-row{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,0.04)}
+.adm-filter-btn{background:transparent;border:none;padding:6px 14px;font-size:13px;font-weight:500;border-radius:6px;cursor:pointer;color:#374151;transition:all .15s}
+.adm-filter-btn:hover{background:#f3f4f6;color:#111}
+.adm-filter-btn.active{background:#111;color:#fff}
+.adm-search{border:1.5px solid #e5e7eb;padding:7px 14px;border-radius:7px;font-size:13px;font-family:inherit;outline:none;min-width:200px;margin-left:auto;background:#f9fafb}
+.adm-search:focus{border-color:#111;background:#fff}
 
 /* -- Order detail drawer -- */
-.adm-drawer{position:fixed;top:0;right:-420px;width:420px;max-width:100vw;height:100vh;background:#fff;border-left:1px solid #e8e8e8;z-index:200;transition:right .25s;overflow-y:auto;padding:24px}
+.adm-drawer{position:fixed;top:0;right:-520px;width:520px;max-width:100vw;height:100vh;background:#f1f2f4;border-left:1px solid #e5e7eb;z-index:200;transition:right .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;padding:0;box-shadow:-4px 0 20px rgba(0,0,0,.08)}
 .adm-drawer.open{right:0}
-.adm-drawer-close{background:none;border:none;font-size:20px;cursor:pointer;float:right;color:#888}
-.adm-drawer h3{font-size:16px;font-weight:700;margin-bottom:16px}
-.adm-detail-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f5f5f5;font-size:13px}
+.adm-drawer-header{background:#fff;padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:1}
+.adm-drawer-close{background:none;border:1px solid #e5e7eb;font-size:16px;cursor:pointer;color:#6b7280;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:6px;flex-shrink:0}
+.adm-drawer-close:hover{background:#f3f4f6;color:#111}
+.adm-drawer h3{font-size:16px;font-weight:700;margin:0;flex:1}
+.adm-drawer-body{padding:16px}
+.adm-detail-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:13px}
 .adm-detail-row:last-child{border:none}
-.adm-detail-label{color:#888;font-weight:500}
-.adm-drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:199;display:none}
+.adm-detail-label{color:#6b7280;font-weight:500}
+.adm-drawer-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,0.04)}
+.adm-drawer-card-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:#6b7280;margin-bottom:12px}
+.adm-drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:199;display:none;backdrop-filter:blur(2px)}
 .adm-drawer-overlay.open{display:block}
 
 /* Fulfillment section in drawer */
-.fulfill-section{margin-top:20px;padding-top:16px;border-top:1px solid #e8e8e8}
-.fulfill-section h4{font-size:13px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#888;margin-bottom:12px}
+.fulfill-section{margin-top:12px;padding-top:12px;border-top:1px solid #f3f4f6}
+.fulfill-section h4{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:#9ca3af;margin-bottom:10px}
 .fulfill-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.fulfill-input{flex:1;min-width:140px;border:1.5px solid #d4d4d4;padding:8px 12px;border-radius:5px;font-size:13px;font-family:inherit;outline:none}
-.fulfill-input:focus{border-color:#000}
-.fulfill-btn{background:#000;color:#fff;border:none;padding:9px 16px;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.5px;white-space:nowrap}
-.fulfill-btn:hover{background:#222}
-.fulfill-btn.shipped{background:#1565c0}
+.fulfill-input{flex:1;min-width:140px;border:1.5px solid #e5e7eb;padding:8px 12px;border-radius:7px;font-size:13px;font-family:inherit;outline:none;background:#f9fafb}
+.fulfill-input:focus{border-color:#111;background:#fff}
+.fulfill-btn{background:#111;color:#fff;border:none;padding:9px 16px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+.fulfill-btn:hover{opacity:.85}
+.fulfill-btn.shipped{background:#1d4ed8}
 
 /* -- Analytics tab -- */
-.analytics-chart-card{background:#fff;border:1px solid #e8e8e8;border-radius:6px;padding:20px 24px;margin-bottom:20px}
+.analytics-chart-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
 .analytics-chart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.analytics-chart-head h3{font-size:14px;font-weight:700}
-.chart-range-btns{display:flex;gap:6px}
-.chart-range-btn{background:#f5f5f5;border:none;padding:5px 12px;font-size:11px;font-weight:700;border-radius:3px;cursor:pointer;letter-spacing:.5px}
-.chart-range-btn.active{background:#000;color:#fff}
-.analytics-two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.analytics-chart-head h3{font-size:14px;font-weight:700;color:#111}
+.chart-range-btns{display:flex;gap:4px}
+.chart-range-btn{background:#f3f4f6;border:none;padding:5px 12px;font-size:11px;font-weight:600;border-radius:6px;cursor:pointer;color:#374151;transition:all .15s}
+.chart-range-btn:hover{background:#e5e7eb}
+.chart-range-btn.active{background:#111;color:#fff}
+.analytics-two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:700px){.analytics-two-col{grid-template-columns:1fr}}
 /* -- Date filter -- */
-.ana-date-filter{display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap}
-.ana-df-btn{padding:5px 14px;border:1px solid #e8e8e8;background:#fff;border-radius:5px;font-size:12px;cursor:pointer;font-weight:500;color:#333;transition:all .15s;white-space:nowrap}
-.ana-df-btn:hover,.ana-df-btn.active{background:#000;color:#fff;border-color:#000}
-.ana-df-sep{color:#ccc;font-size:16px;margin:0 2px}
-.ana-df-input{border:1px solid #e8e8e8;border-radius:5px;padding:4px 9px;font-size:12px;color:#333;font-family:inherit;cursor:pointer}
-.ana-df-input:focus{outline:none;border-color:#000}
+.ana-date-filter{display:flex;align-items:center;gap:6px;margin-bottom:20px;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,0.04)}
+.ana-df-btn{padding:5px 13px;border:none;background:transparent;border-radius:7px;font-size:13px;cursor:pointer;font-weight:500;color:#374151;transition:all .15s;white-space:nowrap}
+.ana-df-btn:hover{background:#f3f4f6}
+.ana-df-btn.active{background:#111;color:#fff}
+.ana-df-sep{color:#e5e7eb;font-size:18px;margin:0 2px}
+.ana-df-input{border:1px solid #e5e7eb;border-radius:7px;padding:5px 10px;font-size:12px;color:#374151;font-family:inherit;cursor:pointer;background:#f9fafb}
+.ana-df-input:focus{outline:none;border-color:#111;background:#fff}
 /* -- Traffic analytics -- */
-.ana-live-bar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e8e8e8;border-radius:6px;padding:14px 20px;margin-bottom:20px}
-.ana-live-dot{width:10px;height:10px;border-radius:50%;background:#22c55e;animation:pulse-dot 1.5s infinite}
+.ana-live-bar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.ana-live-dot{width:9px;height:9px;border-radius:50%;background:#22c55e;animation:pulse-dot 1.5s infinite}
 @keyframes pulse-dot{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
-.ana-live-num{font-size:22px;font-weight:800}
-.ana-live-label{font-size:12px;color:#888;font-weight:600;letter-spacing:.5px}
-.ana-live-sep{width:1px;height:28px;background:#e8e8e8;margin:0 8px}
-.ana-traffic-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
-@media(max-width:900px){.ana-traffic-stats{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){.ana-traffic-stats{grid-template-columns:repeat(2,1fr)}}
-.ana-tstat{background:#fff;border:1px solid #e8e8e8;border-radius:6px;padding:14px 16px}
-.ana-tstat-val{font-size:20px;font-weight:700;margin-bottom:3px}
-.ana-tstat-lbl{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px}
-.ana-three-col{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;margin-bottom:20px}
+.ana-live-num{font-size:22px;font-weight:800;color:#111}
+.ana-live-label{font-size:12px;color:#6b7280;font-weight:500;letter-spacing:.3px}
+.ana-live-sep{width:1px;height:26px;background:#e5e7eb;margin:0 6px}
+.ana-traffic-stats{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:1100px){.ana-traffic-stats{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){.ana-traffic-stats{grid-template-columns:repeat(2,1fr)}}
+.ana-tstat{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,0.04)}
+.ana-tstat-val{font-size:20px;font-weight:700;margin-bottom:3px;color:#111}
+.ana-tstat-lbl{font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px}
+.ana-three-col{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;margin-bottom:16px}
 @media(max-width:900px){.ana-three-col{grid-template-columns:1fr}}
 .ana-funnel{display:flex;flex-direction:column;gap:8px}
 .ana-funnel-step{display:flex;align-items:center;gap:10px}
@@ -167,10 +185,10 @@ body{font-family:'Inter',sans-serif;font-size:14px;color:#1a1a1a;background:#f5f
 .ana-source-row:last-child{border:none}
 .ana-src-bar{flex:1;height:6px;background:#f5f5f5;border-radius:3px;margin:0 12px;overflow:hidden}
 .ana-src-fill{height:100%;background:#000;border-radius:3px}
-.adm-section-divider{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#999;margin:28px 0 16px;padding-bottom:8px;border-bottom:1px solid #f0f0f0}
+.adm-section-divider{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:#9ca3af;margin:24px 0 14px;padding-bottom:8px;border-bottom:1px solid #e5e7eb}
 
 /* -- Discounts tab -- */
-.disc-add-card{background:#fff;border:1px solid #e8e8e8;border-radius:6px;padding:20px 24px;margin-bottom:20px}
+.disc-add-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px 24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 .disc-add-card h3{font-size:14px;font-weight:700;margin-bottom:16px}
 .disc-form-row{display:grid;grid-template-columns:1fr 1fr 100px 100px auto;gap:10px;align-items:end;flex-wrap:wrap}
 @media(max-width:700px){.disc-form-row{grid-template-columns:1fr 1fr;}}
@@ -188,7 +206,7 @@ input:checked+.disc-slider{background:#000}
 input:checked+.disc-slider:before{transform:translateX(16px)}
 
 /* -- Store toggle settings -- */
-.store-toggle-card{background:#fff;border:1px solid #e8e8e8;border-radius:6px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.store-toggle-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .store-toggle-info{flex:1}
 .store-toggle-title{font-size:13px;font-weight:700;color:#111;margin-bottom:3px}
 .store-toggle-desc{font-size:12px;color:#999}
@@ -201,19 +219,19 @@ input:checked+.disc-slider:before{transform:translateX(16px)}
 .store-toggle-status{font-size:11px;color:#aaa;margin-top:3px}
 
 /* -- Shipping settings -- */
-.ship-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:28px}
+.ship-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px}
 @media(max-width:600px){.ship-grid{grid-template-columns:1fr}}
-.ship-card{background:#fff;border:1px solid #e8e8e8;border-radius:6px;padding:20px 22px}
-.ship-card-title{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#888;margin-bottom:6px}
-.ship-card-desc{font-size:12px;color:#aaa;margin-bottom:12px}
+.ship-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.ship-card-title{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#6b7280;margin-bottom:6px}
+.ship-card-desc{font-size:12px;color:#9ca3af;margin-bottom:12px}
 .ship-input-row{display:flex;align-items:center;gap:8px}
-.ship-prefix{font-size:15px;font-weight:700;color:#888}
-.ship-input{flex:1;border:1.5px solid #d4d4d4;padding:10px 12px;font-size:15px;font-weight:600;border-radius:5px;font-family:inherit;outline:none}
-.ship-input:focus{border-color:#000}
-.ship-save-btn{background:#000;color:#fff;border:none;padding:10px 18px;font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer;border-radius:5px;white-space:nowrap}
-.ship-save-btn:hover{background:#222}
-.ship-save-btn.saved{background:#2d7a3e}
-.ship-section{background:#fff;border:1px solid #e8e8e8;border-radius:6px;padding:20px 22px;margin-bottom:16px}
+.ship-prefix{font-size:15px;font-weight:700;color:#6b7280}
+.ship-input{flex:1;border:1.5px solid #e5e7eb;padding:10px 12px;font-size:15px;font-weight:600;border-radius:7px;font-family:inherit;outline:none}
+.ship-input:focus{border-color:#111}
+.ship-save-btn{background:#111;color:#fff;border:none;padding:10px 18px;font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer;border-radius:7px;white-space:nowrap}
+.ship-save-btn:hover{background:#333}
+.ship-save-btn.saved{background:#15803d}
+.ship-section{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px 22px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .ship-section-head{font-size:14px;font-weight:700;margin-bottom:4px}
 .ship-section-sub{font-size:12px;color:#aaa;margin-bottom:16px}
 .rules-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
@@ -233,8 +251,8 @@ input:checked+.disc-slider:before{transform:translateX(16px)}
 
 /* -- Products tab -- */
 .prod-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap}
-.prod-add-btn{background:#000;color:#fff;border:none;padding:10px 18px;font-size:13px;font-weight:700;letter-spacing:.5px;cursor:pointer;border-radius:5px;display:flex;align-items:center;gap:6px}
-.prod-add-btn:hover{background:#222}
+.prod-add-btn{background:#111;color:#fff;border:none;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;border-radius:8px;display:flex;align-items:center;gap:6px;transition:opacity .15s}
+.prod-add-btn:hover{opacity:.85}
 .prod-import-btn{background:#fff;color:#000;border:1.5px solid #e8e8e8;padding:9px 16px;font-size:12px;font-weight:600;cursor:pointer;border-radius:5px}
 .prod-import-btn:hover{border-color:#000}
 .prod-search{border:1.5px solid #e8e8e8;padding:9px 14px;border-radius:5px;font-size:13px;font-family:inherit;outline:none;min-width:200px}
@@ -254,9 +272,9 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
 .prod-view-btn:hover{background:#eff6ff;border-color:#2563eb}
 
 /* Product modal */
-.prod-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:none;align-items:center;justify-content:center;padding:20px}
+.prod-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)}
 .prod-modal-overlay.open{display:flex}
-.prod-modal{background:#fff;border-radius:8px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;padding:28px}
+.prod-modal{background:#fff;border-radius:12px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;padding:28px;box-shadow:0 20px 40px rgba(0,0,0,.15)}
 .prod-modal h3{font-size:16px;font-weight:700;margin-bottom:20px}
 .prod-field{margin-bottom:16px}
 .prod-field label{display:block;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#888;margin-bottom:6px}
@@ -318,16 +336,22 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
 
 <!-- Admin Panel -->
 <div id="admin-panel">
-  <header class="adm-header">
-    <div class="adm-logo">RAVYNN</div>
-    <span style="font-size:12px;color:#888;margin-left:4px">Admin</span>
-    <div class="adm-header-right">
-      <button class="adm-logout" onclick="doLogout()">Logout</button>
-    </div>
-  </header>
   <div class="adm-body">
     <aside class="adm-sidebar">
+      <!-- Store branding -->
+      <div class="adm-sidebar-top">
+        <div class="adm-sidebar-logo-wrap">
+          <div class="adm-sidebar-logo-icon">R</div>
+          <div>
+            <div class="adm-sidebar-store-name">RAVYNN</div>
+            <div class="adm-sidebar-store-url">ravynn.in</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
       <nav class="adm-nav">
+        <div class="adm-nav-section">Main</div>
         <button class="adm-nav-btn active" onclick="showTab('analytics')" id="nav-analytics">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           Analytics
@@ -335,11 +359,13 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
         <button class="adm-nav-btn" onclick="showTab('orders')" id="nav-orders">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
           Orders
+          <span class="nav-badge" id="orders-nav-badge" style="display:none">0</span>
         </button>
         <button class="adm-nav-btn" onclick="showTab('customers')" id="nav-customers">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
           Customers
         </button>
+        <div class="adm-nav-section">Catalogue</div>
         <button class="adm-nav-btn" onclick="showTab('products')" id="nav-products">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
           Products
@@ -348,19 +374,28 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
           Discounts
         </button>
+        <div class="adm-nav-section">Store</div>
         <button class="adm-nav-btn" onclick="showTab('shipping')" id="nav-shipping">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-          Shipping
+          Settings
         </button>
         <button class="adm-nav-btn" onclick="showTab('reviews')" id="nav-reviews">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
           Reviews
         </button>
         <button class="adm-nav-btn" onclick="showTab('leads')" id="nav-leads">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           Abandoned Cart
         </button>
       </nav>
+
+      <!-- Logout at bottom -->
+      <div class="adm-sidebar-bottom">
+        <button class="adm-sidebar-logout" onclick="doLogout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="opacity:.7"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
     </aside>
 
     <div class="adm-content">
@@ -778,8 +813,11 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
 <!-- Order detail drawer -->
 <div class="adm-drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
 <div class="adm-drawer" id="order-drawer">
-  <button class="adm-drawer-close" onclick="closeDrawer()">x</button>
-  <div id="drawer-content"></div>
+  <div class="adm-drawer-header">
+    <button class="adm-drawer-close" onclick="closeDrawer()">&#x2715;</button>
+    <h3 id="drawer-title">Order Details</h3>
+  </div>
+  <div class="adm-drawer-body" id="drawer-content"></div>
 </div>
 
 <!-- Product modal -->
@@ -1147,6 +1185,13 @@ function processOrders(orders) {
   updateStats(orders);
   renderOrderRows(orders);
   document.getElementById('customers-loading').textContent = 'Click Customers tab to load.';
+  // Update sidebar badge
+  const badge = document.getElementById('orders-nav-badge');
+  if (badge) {
+    const unfulfilled = orders.filter(o => o.payment_status !== 'cancelled' && o.payment_status !== 'failed' && (!o.fulfillment_status || o.fulfillment_status === 'unfulfilled'));
+    if (unfulfilled.length > 0) { badge.textContent = unfulfilled.length; badge.style.display = ''; }
+    else badge.style.display = 'none';
+  }
 }
 
 function updateStats(orders) {
@@ -1235,58 +1280,77 @@ function openDrawer(orderId) {
   const fulfill = o.fulfillment_status || 'unfulfilled';
   const fulfillBadge = fulfill === 'shipped' ? 'badge-shipped' : 'badge-unfulfilled';
 
-  document.getElementById('drawer-content').innerHTML = `
-    <h3>Order #${o.id}</h3>
-    <div class="adm-detail-row"><span class="adm-detail-label">Payment</span><span class="adm-badge ${o.payment_status==='paid'?'badge-paid':o.payment_status==='failed'?'badge-failed':'badge-pending'}">${o.payment_status||'pending'}</span></div>
-    <div class="adm-detail-row"><span class="adm-detail-label">Fulfillment</span><span class="adm-badge ${fulfillBadge}">${fulfill}</span></div>
-    <div class="adm-detail-row"><span class="adm-detail-label">Amount</span><span><strong>\u20B9${Number(o.amount||0).toLocaleString('en-IN')}</strong></span></div>
-    <div class="adm-detail-row"><span class="adm-detail-label">Customer</span><span>${o.customer_name||'-'}</span></div>
-    <div class="adm-detail-row"><span class="adm-detail-label">Phone</span><span>${o.customer_phone||'-'}</span></div>
-    <div class="adm-detail-row"><span class="adm-detail-label">Payment via</span><span>${payVia(o)}</span></div>
-    <div class="adm-detail-row"><span class="adm-detail-label">Notes</span><span style="font-size:12px">${o.notes||'-'}</span></div>
-    <div class="adm-detail-row"><span class="adm-detail-label">TxnID</span><span style="font-size:11px;word-break:break-all">${o.phonepe_txn_id||'-'}</span></div>
-    <div class="adm-detail-row"><span class="adm-detail-label">Created</span><span>${date}</span></div>
-    <div class="adm-detail-row"><span class="adm-detail-label">Paid at</span><span>${paidAt}</span></div>
-    ${o.address && typeof o.address === 'object' ? `
-    <div style="margin-top:16px;font-size:12px;font-weight:700;letter-spacing:.5px;color:#888;text-transform:uppercase;margin-bottom:8px">Delivery Address</div>
-    <div style="background:#f5f5f5;border-radius:5px;padding:12px;font-size:13px;line-height:1.6">
-      ${o.address.name || o.customer_name || ''}<br>
-      ${o.address.address || ''}<br>
-      ${o.address.city || ''}${o.address.pincode ? ' - ' + o.address.pincode : ''}<br>
-      ${o.address.state || ''}
-    </div>` : ''}
-    <div style="margin-top:16px;font-size:12px;font-weight:700;letter-spacing:.5px;color:#888;text-transform:uppercase;margin-bottom:8px">Items</div>
-    ${items || '<div style="color:#aaa;font-size:13px">No item details</div>'}
+  const titleEl = document.getElementById('drawer-title');
+  if (titleEl) titleEl.textContent = 'Order #' + o.id;
 
-    ${o.payment_status !== 'paid' ? `<div class="fulfill-section" style="margin-bottom:12px"><div class="fulfill-row"><button class="fulfill-btn" onclick="markPaid('${o.id}')" style="background:#2e7d32">&#10003; Mark as Paid</button></div></div>` : ''}
-    <div class="fulfill-section">
-      <h4>Fulfillment</h4>
-      ${o.tracking_number ? `<div style="font-size:12px;color:#1565c0;margin-bottom:8px">Tracking: <strong>${o.tracking_number}</strong></div>` : ''}
+  const payBadgeClass = o.payment_status==='paid'?'badge-paid':o.payment_status==='failed'||o.payment_status==='cancelled'?'badge-failed':'badge-pending';
+
+  document.getElementById('drawer-content').innerHTML = `
+    <div class="adm-drawer-card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <span class="adm-badge ${payBadgeClass}" style="font-size:12px;padding:4px 12px">${o.payment_status||'pending'}</span>
+        <span class="adm-badge ${fulfillBadge}" style="font-size:12px;padding:4px 12px">${fulfill}</span>
+        <span style="margin-left:auto;font-size:18px;font-weight:800">\u20B9${Number(o.amount||0).toLocaleString('en-IN')}</span>
+      </div>
+      <div class="adm-detail-row"><span class="adm-detail-label">Customer</span><span style="font-weight:600">${o.customer_name||'-'}</span></div>
+      <div class="adm-detail-row"><span class="adm-detail-label">Phone</span><span>${o.customer_phone||'-'}</span></div>
+      <div class="adm-detail-row"><span class="adm-detail-label">Payment via</span><span>${payVia(o)}</span></div>
+      <div class="adm-detail-row"><span class="adm-detail-label">Notes</span><span style="font-size:12px;color:#6b7280">${o.notes||'-'}</span></div>
+      ${o.phonepe_txn_id ? `<div class="adm-detail-row"><span class="adm-detail-label">TxnID</span><span style="font-size:11px;word-break:break-all;color:#6b7280">${o.phonepe_txn_id}</span></div>` : ''}
+      <div class="adm-detail-row"><span class="adm-detail-label">Created</span><span style="color:#6b7280;font-size:12px">${date}</span></div>
+      ${o.paid_at ? `<div class="adm-detail-row"><span class="adm-detail-label">Paid at</span><span style="color:#6b7280;font-size:12px">${paidAt}</span></div>` : ''}
+    </div>
+
+    ${o.address && typeof o.address === 'object' ? `
+    <div class="adm-drawer-card">
+      <div class="adm-drawer-card-title">Delivery Address</div>
+      <div style="font-size:13px;line-height:1.8;color:#374151">
+        <strong>${o.address.name || o.customer_name || ''}</strong><br>
+        ${o.address.address || ''}<br>
+        ${o.address.city || ''}${o.address.pincode ? ' &ndash; ' + o.address.pincode : ''}<br>
+        ${o.address.state || ''}
+      </div>
+    </div>` : ''}
+
+    <div class="adm-drawer-card">
+      <div class="adm-drawer-card-title">Items</div>
+      ${items || '<div style="color:#9ca3af;font-size:13px">No item details</div>'}
+    </div>
+
+    ${o.payment_status !== 'paid' ? `
+    <div class="adm-drawer-card">
+      <div class="fulfill-row"><button class="fulfill-btn" onclick="markPaid('${o.id}')" style="background:#15803d;border-radius:7px">&#10003; Mark as Paid</button></div>
+    </div>` : ''}
+
+    <div class="adm-drawer-card">
+      <div class="adm-drawer-card-title">Fulfillment</div>
+      ${o.tracking_number ? `<div style="font-size:12px;color:#1d4ed8;margin-bottom:10px;font-weight:600">Tracking: ${o.tracking_number}</div>` : ''}
       <div class="fulfill-row">
-        <input type="text" class="fulfill-input" id="drawer-tracking" placeholder="Tracking number (optional)" value="${o.tracking_number||''}">
-        <button class="fulfill-btn ${fulfill==='shipped'?'shipped':''}" onclick="markShipped('${o.id}')">
-          ${fulfill === 'shipped' ? '&#10003; Shipped' : 'Mark as Shipped'}
+        <input type="text" class="fulfill-input" id="drawer-tracking" placeholder="Tracking number (optional)" value="${o.tracking_number||''}" style="border-radius:7px">
+        <button class="fulfill-btn ${fulfill==='shipped'?'shipped':''}" onclick="markShipped('${o.id}')" style="border-radius:7px">
+          ${fulfill === 'shipped' ? '&#10003; Shipped' : 'Mark Shipped'}
         </button>
-        ${fulfill === 'shipped' ? `<button class="fulfill-btn" onclick="markUnfulfilled('${o.id}')" style="background:#888">Mark Unfulfilled</button>` : ''}
+        ${fulfill === 'shipped' ? `<button class="fulfill-btn" onclick="markUnfulfilled('${o.id}')" style="background:#6b7280;border-radius:7px">Unfulfilled</button>` : ''}
       </div>
     </div>
 
-    <div class="fulfill-section" style="margin-top:16px">
-      <h4>Delhivery</h4>
-      ${o.awb_number ? `<div style="font-size:12px;color:#1565c0;margin-bottom:8px">AWB: <strong>${o.awb_number}</strong></div>` : ''}
-      ${o.delhivery_status ? `<div style="margin-bottom:8px"><span class="adm-badge" style="background:${o.delhivery_status==='delivered'?'#2e7d32':o.delhivery_status==='cancelled'?'#c62828':o.delhivery_status==='booked'?'#1565c0':'#e65100'};color:#fff">${o.delhivery_status}</span></div>` : ''}
+    <div class="adm-drawer-card">
+      <div class="adm-drawer-card-title">Delhivery</div>
+      ${o.awb_number ? `<div style="font-size:12px;color:#1d4ed8;margin-bottom:10px;font-weight:600">AWB: ${o.awb_number}</div>` : ''}
+      ${o.delhivery_status ? `<div style="margin-bottom:10px"><span class="adm-badge" style="background:${o.delhivery_status==='delivered'?'#15803d':o.delhivery_status==='cancelled'?'#dc2626':o.delhivery_status==='booked'?'#1d4ed8':'#ea580c'};color:#fff">${o.delhivery_status}</span></div>` : ''}
       <div class="fulfill-row" style="flex-wrap:wrap;gap:8px">
         ${o.awb_number ? `
-          <button class="fulfill-btn" onclick="trackDlv('${o.id}','${o.awb_number}')" style="background:#1565c0">Track</button>
-          <button class="fulfill-btn" onclick="cancelDlv('${o.id}','${o.awb_number}')" style="background:#c62828">Cancel</button>
-        ` : `<button class="fulfill-btn" onclick="bookDlv('${o.id}')" style="background:#e65100">Book on Delhivery</button>`}
+          <button class="fulfill-btn" onclick="trackDlv('${o.id}','${o.awb_number}')" style="background:#1d4ed8;border-radius:7px">Track</button>
+          <button class="fulfill-btn" onclick="cancelDlv('${o.id}','${o.awb_number}')" style="background:#dc2626;border-radius:7px">Cancel</button>
+        ` : `<button class="fulfill-btn" onclick="bookDlv('${o.id}')" style="background:#ea580c;border-radius:7px">Book on Delhivery</button>`}
       </div>
     </div>
 
-    ${o.customer_phone ? `<div style="margin-top:20px"><a href="https://wa.me/91${o.customer_phone}?text=Hi%20${encodeURIComponent(o.customer_name||'')}%2C%20your%20RAVYNN%20order%20%23${o.id}%20is%20confirmed!" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;padding:10px 18px;border-radius:5px;font-size:13px;font-weight:700;text-decoration:none">
+    ${o.customer_phone ? `
+    <a href="https://wa.me/91${o.customer_phone}?text=Hi%20${encodeURIComponent(o.customer_name||'')}%2C%20your%20RAVYNN%20order%20%23${o.id}%20is%20confirmed!" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;margin-bottom:4px">
       <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.553 4.116 1.524 5.843L.057 23.25l5.538-1.451A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.891 0-3.656-.497-5.187-1.363l-.371-.22-3.288.862.877-3.205-.24-.391A9.944 9.944 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
       WhatsApp Customer
-    </a></div>` : ''}
+    </a>` : ''}
   `;
   document.getElementById('order-drawer').classList.add('open');
   document.getElementById('drawer-overlay').classList.add('open');
