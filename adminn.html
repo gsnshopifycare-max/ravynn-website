@@ -369,7 +369,7 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
   .nav-badge{margin-left:auto;font-size:10px;padding:1px 7px}
 
   /* Content: normal padding, no bottom bar */
-  .adm-content{padding:14px 14px 24px;width:100% !important;min-height:100vh;overflow-x:hidden}
+  .adm-content{padding:14px 14px 24px;width:100% !important;min-height:100vh}
 
   /* Section header */
   .adm-section-title{font-size:17px}
@@ -1326,6 +1326,8 @@ function processOrders(orders) {
   const unfulfilled = orders.filter(o => o.payment_status !== 'cancelled' && o.payment_status !== 'failed' && (!o.fulfillment_status || o.fulfillment_status === 'unfulfilled'));
   if (badge) { if (unfulfilled.length > 0) { badge.textContent = unfulfilled.length; badge.style.display = ''; } else badge.style.display = 'none'; }
   if (mobBadge) { if (unfulfilled.length > 0) { mobBadge.textContent = unfulfilled.length; mobBadge.style.display = ''; } else mobBadge.style.display = 'none'; }
+  // Auto-refresh analytics sales section if analytics tab is currently active
+  if (document.getElementById('tab-analytics')?.classList.contains('active')) renderAnalytics();
 }
 
 function updateStats(orders) {
@@ -1868,19 +1870,19 @@ async function loadTrafficAnalytics() {
       ? `${abandList.length} cart${abandList.length>1?'s':''} • ₹${fmt2(abandValue)} lost`
       : '';
     document.getElementById('ana-abandoned-list').innerHTML = abandList.length
-      ? `<table style="width:100%;border-collapse:collapse;font-size:12px">
+      ? `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12px">
           <tr style="background:#fff5f5"><th style="padding:7px 10px;text-align:left;font-weight:700;color:#c0392b">Products</th><th style="padding:7px 10px;text-align:right;font-weight:700;color:#c0392b">Value</th><th style="padding:7px 10px;text-align:center;font-weight:700;color:#c0392b">Device</th><th style="padding:7px 10px;text-align:right;font-weight:700;color:#c0392b">When</th></tr>
           ${abandList.map(r=>{
             const d=new Date(r.last_seen);
             const when=d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
             return `<tr style="border-top:1px solid #f9e9e9">
-              <td style="padding:7px 10px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.products||''}">${(r.products||'Unknown').replace(/^RAVYNN\s+/g,'').slice(0,50)}</td>
-              <td style="padding:7px 10px;text-align:right;font-weight:700;color:#c0392b">₹${fmt2(r.cart_value)}</td>
-              <td style="padding:7px 10px;text-align:center;color:#888">${r.device_type}</td>
+              <td style="padding:7px 10px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.products||''}">${(r.products||'Unknown').replace(/^RAVYNN\s+/g,'').slice(0,40)}</td>
+              <td style="padding:7px 10px;text-align:right;font-weight:700;color:#c0392b;white-space:nowrap">₹${fmt2(r.cart_value)}</td>
+              <td style="padding:7px 10px;text-align:center;color:#888;white-space:nowrap">${r.device_type}</td>
               <td style="padding:7px 10px;text-align:right;color:#aaa;font-size:11px;white-space:nowrap">${when}</td>
             </tr>`;
           }).join('')}
-        </table>`
+        </table></div>`
       : '<p style="color:#aaa;font-size:13px">No abandoned carts in this period.</p>';
 
     // Event stream
