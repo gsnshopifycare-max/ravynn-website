@@ -310,51 +310,66 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
 .cloudinary-notice{font-size:11px;color:#f59e0b;background:#fffbeb;border:1px solid #fde68a;padding:6px 10px;border-radius:4px;margin-bottom:8px;display:none}
 
 /* ===== MOBILE OPTIMIZATION ===== */
+/* Mobile header (hamburger bar) */
+.adm-mobile-header{display:none}
+.adm-mobile-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:190;backdrop-filter:blur(2px)}
+.adm-mobile-overlay.show{display:block}
+
 @media(max-width:768px){
 
-  /* -- Layout: sidebar becomes fixed bottom nav bar -- */
+  /* -- Layout -- */
   .adm-body{display:block !important;grid-template-columns:none !important;min-height:100vh}
 
+  /* Mobile top header */
+  .adm-mobile-header{
+    display:flex;align-items:center;gap:12px;
+    padding:0 16px;height:52px;
+    background:#1a1a1a;
+    position:sticky;top:0;z-index:180;
+    flex-shrink:0;
+  }
+  .adm-mobile-hamburger{
+    background:none;border:none;cursor:pointer;
+    padding:6px;border-radius:6px;
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .adm-mobile-hamburger:hover{background:rgba(255,255,255,.1)}
+  .adm-mobile-title{font-size:15px;font-weight:800;letter-spacing:3px;color:#fff;flex:1}
+  .adm-mobile-badge{background:#2563eb;color:#fff;border-radius:10px;font-size:10px;font-weight:700;padding:2px 7px;display:none}
+
+  /* Sidebar: slide in from left as overlay */
   .adm-sidebar{
     position:fixed !important;
-    bottom:0 !important;top:auto !important;
-    left:0 !important;right:0 !important;
-    width:100% !important;height:auto !important;
-    flex-direction:row !important;
-    z-index:150;overflow:visible;
-    border-top:1px solid rgba(255,255,255,.12);
-    box-shadow:0 -4px 20px rgba(0,0,0,.3);
+    top:0 !important;bottom:0 !important;
+    left:-290px !important;right:auto !important;
+    width:270px !important;height:100vh !important;
+    flex-direction:column !important;
+    z-index:200;overflow-y:auto !important;overflow-x:hidden;
+    transition:left .28s cubic-bezier(.4,0,.2,1);
+    box-shadow:4px 0 24px rgba(0,0,0,.35);
   }
-  .adm-sidebar-top{display:none}
-  .adm-sidebar-bottom{display:none}
+  .adm-sidebar.mob-open{left:0 !important}
 
-  /* Scrollable nav row */
-  .adm-nav{
-    flex-direction:row;overflow-x:auto;
-    padding:4px 4px 0;width:100%;
-    scrollbar-width:none;-webkit-overflow-scrolling:touch;
-    justify-content:flex-start;flex:1
-  }
-  .adm-nav::-webkit-scrollbar{display:none}
-  .adm-nav-section{display:none}
+  /* Sidebar content visible in overlay */
+  .adm-sidebar-top{display:flex}
+  .adm-sidebar-bottom{display:flex}
 
-  /* Nav buttons: icon on top, tiny label below */
+  /* Nav: same as desktop in overlay */
+  .adm-nav{flex-direction:column;overflow-x:visible;padding:8px 0;width:100%;flex:1}
+  .adm-nav-section{display:block}
   .adm-nav-btn{
-    flex-direction:column;gap:3px;
-    padding:7px 10px 9px;font-size:10px;font-weight:600;
-    align-items:center;text-align:center;
-    min-width:60px;border-radius:0;margin:0;
-    width:auto;white-space:nowrap;
-    border-bottom:none;border-top:2px solid transparent;
-    flex:1 0 auto;letter-spacing:.2px
+    flex-direction:row;gap:10px;
+    padding:10px 16px;font-size:13px;font-weight:500;
+    align-items:center;text-align:left;
+    width:calc(100% - 16px);border-radius:7px;margin:1px 8px;
+    white-space:nowrap;
   }
-  .adm-nav-btn.active{background:rgba(255,255,255,.12);border-top-color:#fff}
-  .adm-nav-btn svg{width:19px;height:19px;opacity:.75}
-  .adm-nav-btn.active svg,.adm-nav-btn:hover svg{opacity:1}
-  .nav-badge{margin-left:0;margin-top:2px;font-size:9px;padding:1px 5px}
+  .adm-nav-btn svg{width:18px;height:18px}
+  .nav-badge{margin-left:auto;font-size:10px;padding:1px 7px}
 
-  /* Content: pad bottom so bottom nav doesn't cover last item */
-  .adm-content{padding:14px 14px 80px;width:100% !important;min-height:100vh}
+  /* Content: normal padding, no bottom bar */
+  .adm-content{padding:14px 14px 24px;width:100% !important;min-height:100vh}
 
   /* Section header */
   .adm-section-title{font-size:17px}
@@ -433,6 +448,16 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
 
 <!-- Admin Panel -->
 <div id="admin-panel">
+  <!-- Mobile top header (hamburger) -->
+  <div class="adm-mobile-header" id="adm-mobile-header">
+    <button class="adm-mobile-hamburger" onclick="openMobileNav()" aria-label="Menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="adm-mobile-title">RAVYNN</span>
+    <span class="adm-mobile-badge" id="mob-orders-badge"></span>
+  </div>
+  <!-- Overlay backdrop -->
+  <div class="adm-mobile-overlay" id="adm-mobile-overlay" onclick="closeMobileNav()"></div>
   <div class="adm-body">
     <aside class="adm-sidebar">
       <!-- Store branding -->
@@ -1239,6 +1264,18 @@ window.addEventListener('DOMContentLoaded', () => {
   if (saved) { document.getElementById('admin-key-input').value = saved; doLogin(); }
 });
 
+// -- Mobile nav ------------------------------------------------
+function openMobileNav() {
+  document.getElementById('adm-mobile-overlay').classList.add('show');
+  document.querySelector('.adm-sidebar').classList.add('mob-open');
+  document.body.style.overflow = 'hidden';
+}
+function closeMobileNav() {
+  document.getElementById('adm-mobile-overlay').classList.remove('show');
+  document.querySelector('.adm-sidebar').classList.remove('mob-open');
+  document.body.style.overflow = '';
+}
+
 // -- Navigation ------------------------------------------------
 function showTab(name) {
   document.querySelectorAll('.adm-tab').forEach(t => t.classList.remove('active'));
@@ -1250,6 +1287,7 @@ function showTab(name) {
   if (name === 'shipping') { loadAtcToggle(); loadSidToggle(); loadShipping(); }
   if (name === 'reviews') { loadAdminReviews(); }
   if (name === 'leads') { loadLeads('all'); }
+  if (window.innerWidth <= 768) closeMobileNav();
 }
 
 // -- Image upload zone setup -----------------------------------
@@ -1282,13 +1320,12 @@ function processOrders(orders) {
   updateStats(orders);
   renderOrderRows(orders);
   document.getElementById('customers-loading').textContent = 'Click Customers tab to load.';
-  // Update sidebar badge
+  // Update sidebar badge + mobile header badge
   const badge = document.getElementById('orders-nav-badge');
-  if (badge) {
-    const unfulfilled = orders.filter(o => o.payment_status !== 'cancelled' && o.payment_status !== 'failed' && (!o.fulfillment_status || o.fulfillment_status === 'unfulfilled'));
-    if (unfulfilled.length > 0) { badge.textContent = unfulfilled.length; badge.style.display = ''; }
-    else badge.style.display = 'none';
-  }
+  const mobBadge = document.getElementById('mob-orders-badge');
+  const unfulfilled = orders.filter(o => o.payment_status !== 'cancelled' && o.payment_status !== 'failed' && (!o.fulfillment_status || o.fulfillment_status === 'unfulfilled'));
+  if (badge) { if (unfulfilled.length > 0) { badge.textContent = unfulfilled.length; badge.style.display = ''; } else badge.style.display = 'none'; }
+  if (mobBadge) { if (unfulfilled.length > 0) { mobBadge.textContent = unfulfilled.length; mobBadge.style.display = ''; } else mobBadge.style.display = 'none'; }
 }
 
 function updateStats(orders) {
