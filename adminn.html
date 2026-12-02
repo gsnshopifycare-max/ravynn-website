@@ -313,11 +313,14 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
 @media(max-width:768px){
 
   /* -- Layout: sidebar becomes fixed bottom nav bar -- */
-  .adm-body{display:block;min-height:100vh}
+  .adm-body{display:block !important;grid-template-columns:none !important;min-height:100vh}
 
   .adm-sidebar{
-    position:fixed;bottom:0;left:0;right:0;
-    height:auto;flex-direction:row;
+    position:fixed !important;
+    bottom:0 !important;top:auto !important;
+    left:0 !important;right:0 !important;
+    width:100% !important;height:auto !important;
+    flex-direction:row !important;
     z-index:150;overflow:visible;
     border-top:1px solid rgba(255,255,255,.12);
     box-shadow:0 -4px 20px rgba(0,0,0,.3);
@@ -351,7 +354,7 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
   .nav-badge{margin-left:0;margin-top:2px;font-size:9px;padding:1px 5px}
 
   /* Content: pad bottom so bottom nav doesn't cover last item */
-  .adm-content{padding:14px 14px 80px}
+  .adm-content{padding:14px 14px 80px;width:100% !important;min-height:100vh}
 
   /* Section header */
   .adm-section-title{font-size:17px}
