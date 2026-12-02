@@ -369,7 +369,7 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
   .nav-badge{margin-left:auto;font-size:10px;padding:1px 7px}
 
   /* Content: normal padding, no bottom bar */
-  .adm-content{padding:14px 14px 24px;width:100% !important;min-height:100vh}
+  .adm-content{padding:14px 14px 24px;width:100% !important;min-height:100vh;overflow-x:hidden}
 
   /* Section header */
   .adm-section-title{font-size:17px}
@@ -918,7 +918,7 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
       <!-- Abandoned Cart Tab -->
       <div class="adm-tab" id="tab-leads">
         <div class="adm-section-title">Abandoned Cart</div>
-        <div class="adm-section-sub">Customers who entered their contact info at checkout but didn't complete their order — call or WhatsApp to recover the sale.</div>
+        <div class="adm-section-sub">Customers who entered their contact info at checkout but didn't complete their order ‚Äî call or WhatsApp to recover the sale.</div>
         <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
           <button onclick="loadLeads('all')" class="chart-range-btn active" id="leads-btn-all" style="font-weight:700">All</button>
           <button onclick="loadLeads('abandoned')" class="chart-range-btn" id="leads-btn-abandoned">Abandoned Only</button>
@@ -1052,8 +1052,8 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
     </div>
 
     <div class="prod-field">
-      <label>Limited Edition Total <span style="font-weight:400;color:#aaa">(optional — shows "X/N claimed" counter on product page)</span></label>
-      <input type="number" id="pm-stock-total" placeholder="e.g. 320 — leave blank for regular product" min="1" style="max-width:220px">
+      <label>Limited Edition Total <span style="font-weight:400;color:#aaa">(optional ‚Äî shows "X/N claimed" counter on product page)</span></label>
+      <input type="number" id="pm-stock-total" placeholder="e.g. 320 ‚Äî leave blank for regular product" min="1" style="max-width:220px">
     </div>
 
     <div class="prod-field">
@@ -1091,10 +1091,10 @@ async function descUploadFile(files) {
     const editor = document.getElementById('pm-description-editor');
     editor.focus();
     document.execCommand('insertHTML', false, `<img src="${d.url}" alt="" style="max-width:100%;border-radius:4px;margin:8px 0">`);
-    status.textContent = '✓';
+    status.textContent = '‚úì';
     setTimeout(() => { status.textContent = ''; }, 2000);
   } catch (e) {
-    status.textContent = '✗ ' + e.message;
+    status.textContent = '‚úó ' + e.message;
     setTimeout(() => { status.textContent = ''; }, 4000);
   }
   document.getElementById('desc-file-input').value = '';
@@ -1133,14 +1133,14 @@ async function loadAdminReviews() {
     if (!r.ok) { list.innerHTML = '<p style="color:#c00">API error: ' + (data.error || r.status) + '</p>'; return; }
     const reviews = data.reviews || [];
     if (!reviews.length) { list.innerHTML = '<p style="color:#aaa;padding:20px 0">No reviews yet.</p>'; return; }
-    const stars = n => '★'.repeat(n) + '☆'.repeat(5-n);
+    const stars = n => '‚òÖ'.repeat(n) + '‚òÜ'.repeat(5-n);
     const fmt = d => new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
     const statusColor = { pending:'#e67e22', approved:'#27ae60', rejected:'#c0392b' };
     list.innerHTML = reviews.map(rv => `<div style="border:1px solid #e8e8e8;border-radius:8px;padding:14px 16px;margin-bottom:12px;background:#fafafa">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <div>
           <div style="font-size:13px;font-weight:700">${rv.name} &nbsp;<span style="color:#f5a623">${stars(rv.rating)}</span></div>
-          <div style="font-size:11px;color:#aaa;margin-bottom:6px">${rv.product_handle} · ${fmt(rv.created_at)}</div>
+          <div style="font-size:11px;color:#aaa;margin-bottom:6px">${rv.product_handle} ¬∑ ${fmt(rv.created_at)}</div>
           <div style="font-size:13px;color:#444">${rv.body}</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">
@@ -1196,7 +1196,7 @@ async function loadLeads(filter) {
           <td style="padding:10px 12px;font-weight:600">${c.name||'-'}</td>
           <td style="padding:10px 12px"><a href="tel:${c.phone}" style="color:#000;text-decoration:none;font-weight:600">${c.phone||'-'}</a></td>
           <td style="padding:10px 12px;color:#555;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${c.products||''}">${products||'-'}</td>
-          <td style="padding:10px 12px;text-align:right;font-weight:700;color:${!c.purchased?'#c0392b':'#2d7a3e'}">₹${Number(c.cart_value||0).toLocaleString('en-IN')}</td>
+          <td style="padding:10px 12px;text-align:right;font-weight:700;color:${!c.purchased?'#c0392b':'#2d7a3e'}">‚Çπ${Number(c.cart_value||0).toLocaleString('en-IN')}</td>
           <td style="padding:10px 12px;text-align:center">${statusBadge}</td>
           <td style="padding:10px 12px;text-align:right;color:#aaa;font-size:11px;white-space:nowrap">${c.contact_time ? fmt(c.contact_time) : '-'}</td>
           <td style="padding:10px 12px;text-align:center">
@@ -1782,7 +1782,7 @@ async function loadTrafficAnalytics() {
     document.getElementById('ana-today-atc').textContent = fmt2(t.add_to_cart);
     document.getElementById('ana-today-co').textContent  = fmt2(t.checkouts);
     document.getElementById('ana-today-pur').textContent = fmt2(t.purchases);
-    document.getElementById('ana-today-rev').textContent = '₹' + Number(t.revenue||0).toLocaleString('en-IN');
+    document.getElementById('ana-today-rev').textContent = '‚Çπ' + Number(t.revenue||0).toLocaleString('en-IN');
     document.getElementById('ana-today-orders').textContent = fmt2(t.order_count);
 
     // Traffic chart (default 7d)
@@ -1857,17 +1857,17 @@ async function loadTrafficAnalytics() {
     const camEl = document.getElementById('ana-campaigns-list');
     const camList = campaigns.campaigns || [];
     camEl.innerHTML = camList.length
-      ? `<table style="width:100%;border-collapse:collapse;font-size:12px">
+      ? `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="width:100%;min-width:380px;border-collapse:collapse;font-size:12px">
           <tr style="background:#f5f5f5"><th style="padding:8px 10px;text-align:left;font-weight:700">Campaign</th><th style="padding:8px 10px;text-align:left">Source</th><th style="padding:8px 10px;text-align:right">Visitors</th><th style="padding:8px 10px;text-align:right">Conversions</th></tr>
           ${camList.map(c=>`<tr style="border-top:1px solid #f0f0f0"><td style="padding:8px 10px;font-weight:600">${c.utm_campaign||'-'}</td><td style="padding:8px 10px;color:#888">${c.utm_source||'-'}</td><td style="padding:8px 10px;text-align:right">${fmt2(c.visitors)}</td><td style="padding:8px 10px;text-align:right;color:#2d7a3e;font-weight:700">${fmt2(c.conversions)}</td></tr>`).join('')}
-        </table>`
+        </table></div>`
       : '<p style="color:#aaa;font-size:13px">No UTM campaigns tracked yet. Add ?utm_source=instagram&utm_campaign=post1 to your links.</p>';
 
     // Abandoned Carts
     const abandList = abandoned.abandoned || [];
     const abandValue = abandList.reduce((s,r)=>s+Number(r.cart_value||0),0);
     document.getElementById('ana-abandoned-summary').textContent = abandList.length
-      ? `${abandList.length} cart${abandList.length>1?'s':''} • ₹${fmt2(abandValue)} lost`
+      ? `${abandList.length} cart${abandList.length>1?'s':''} ‚Ä¢ ‚Çπ${fmt2(abandValue)} lost`
       : '';
     document.getElementById('ana-abandoned-list').innerHTML = abandList.length
       ? `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12px">
@@ -1877,7 +1877,7 @@ async function loadTrafficAnalytics() {
             const when=d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
             return `<tr style="border-top:1px solid #f9e9e9">
               <td style="padding:7px 10px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.products||''}">${(r.products||'Unknown').replace(/^RAVYNN\s+/g,'').slice(0,40)}</td>
-              <td style="padding:7px 10px;text-align:right;font-weight:700;color:#c0392b;white-space:nowrap">₹${fmt2(r.cart_value)}</td>
+              <td style="padding:7px 10px;text-align:right;font-weight:700;color:#c0392b;white-space:nowrap">‚Çπ${fmt2(r.cart_value)}</td>
               <td style="padding:7px 10px;text-align:center;color:#888;white-space:nowrap">${r.device_type}</td>
               <td style="padding:7px 10px;text-align:right;color:#aaa;font-size:11px;white-space:nowrap">${when}</td>
             </tr>`;
