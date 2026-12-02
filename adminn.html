@@ -338,18 +338,18 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
   .adm-mobile-title{font-size:15px;font-weight:800;letter-spacing:3px;color:#fff;flex:1}
   .adm-mobile-badge{background:#2563eb;color:#fff;border-radius:10px;font-size:10px;font-weight:700;padding:2px 7px;display:none}
 
-  /* Sidebar: slide in from left as overlay */
+  /* Sidebar: hidden by default, slides in as overlay when open */
   .adm-sidebar{
+    display:none !important;
     position:fixed !important;
     top:0 !important;bottom:0 !important;
-    left:-290px !important;right:auto !important;
+    left:0 !important;right:auto !important;
     width:270px !important;height:100vh !important;
     flex-direction:column !important;
     z-index:200;overflow-y:auto !important;overflow-x:hidden;
-    transition:left .28s cubic-bezier(.4,0,.2,1);
     box-shadow:4px 0 24px rgba(0,0,0,.35);
   }
-  .adm-sidebar.mob-open{left:0 !important}
+  .adm-sidebar.mob-open{display:flex !important}
 
   /* Sidebar content visible in overlay */
   .adm-sidebar-top{display:flex}
