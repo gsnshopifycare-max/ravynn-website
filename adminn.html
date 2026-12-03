@@ -1196,7 +1196,7 @@ async function loadLeads(filter) {
           <td style="padding:10px 12px;font-weight:600">${c.name||'-'}</td>
           <td style="padding:10px 12px"><a href="tel:${c.phone}" style="color:#000;text-decoration:none;font-weight:600">${c.phone||'-'}</a></td>
           <td style="padding:10px 12px;color:#555;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${c.products||''}">${products||'-'}</td>
-          <td style="padding:10px 12px;text-align:right;font-weight:700;color:${!c.purchased?'#c0392b':'#2d7a3e'}">‚Çπ${Number(c.cart_value||0).toLocaleString('en-IN')}</td>
+          <td style="padding:10px 12px;text-align:right;font-weight:700;color:${!c.purchased?'#c0392b':'#2d7a3e'}">‚Çπ${fmt2(c.cart_value)}</td>
           <td style="padding:10px 12px;text-align:center">${statusBadge}</td>
           <td style="padding:10px 12px;text-align:right;color:#aaa;font-size:11px;white-space:nowrap">${c.contact_time ? fmt(c.contact_time) : '-'}</td>
           <td style="padding:10px 12px;text-align:center">
@@ -1336,7 +1336,7 @@ function updateStats(orders) {
   document.getElementById('stat-total').textContent = orders.length;
   document.getElementById('stat-paid').textContent = paid.length;
   document.getElementById('stat-pending').textContent = orders.filter(o => o.payment_status !== 'paid').length;
-  document.getElementById('stat-revenue').textContent = '\u20B9' + rev.toLocaleString('en-IN');
+  document.getElementById('stat-revenue').textContent = '\u20B9' + fmt2(rev);
 }
 
 function renderOrderRows(orders) {
@@ -1368,7 +1368,7 @@ function renderOrderRows(orders) {
     return `<tr onclick="openDrawer('${o.id}')">
       <td><strong>#${o.id}</strong><br><span style="color:#aaa;font-size:11px">${itemCount} item${itemCount!==1?'s':''}</span></td>
       <td><div style="display:flex;align-items:center;gap:9px">${imgEl}<div>${prodLink}<br><span style="color:#888;font-size:11px">${o.customer_name||'-'}</span></div></div></td>
-      <td><strong>\u20B9${Number(o.amount||0).toLocaleString('en-IN')}</strong></td>
+      <td><strong>\u20B9${fmt2(o.amount)}</strong></td>
       <td style="text-transform:capitalize">${payVia(o)}</td>
       <td><span class="adm-badge ${payBadge}">${o.payment_status||'pending'}</span></td>
       <td><span class="adm-badge ${fulfillBadge}">${fulfill}</span></td>
@@ -1426,7 +1426,7 @@ function openDrawer(orderId) {
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
         <span class="adm-badge ${payBadgeClass}" style="font-size:12px;padding:4px 12px">${o.payment_status||'pending'}</span>
         <span class="adm-badge ${fulfillBadge}" style="font-size:12px;padding:4px 12px">${fulfill}</span>
-        <span style="margin-left:auto;font-size:18px;font-weight:800">\u20B9${Number(o.amount||0).toLocaleString('en-IN')}</span>
+        <span style="margin-left:auto;font-size:18px;font-weight:800">\u20B9${fmt2(o.amount)}</span>
       </div>
       <div class="adm-detail-row"><span class="adm-detail-label">Customer</span><span style="font-weight:600">${o.customer_name||'-'}</span></div>
       <div class="adm-detail-row"><span class="adm-detail-label">Phone</span><span>${o.customer_phone||'-'}</span></div>
@@ -1696,7 +1696,7 @@ async function renderCustomers() {
       <td>${c.phone||'-'}</td>
       <td style="font-size:11px;color:#555">${c.email||'<span style="color:#ccc">\u2014</span>'}</td>
       <td>${c.orders}</td>
-      <td><strong>\u20B9${c.total.toLocaleString('en-IN')}</strong></td>
+      <td><strong>\u20B9${fmt2(c.total)}</strong></td>
       <td style="color:#888;font-size:12px">${regDate}</td>
       <td style="color:#888;font-size:12px">${lastDate}</td>
       <td>${wa}</td>
@@ -1765,7 +1765,7 @@ async function anaPFetch(type) {
   return r.json();
 }
 
-function fmt2(n) { return Number(n||0).toLocaleString('en-IN'); }
+function fmt2(n) { var x=Math.round(Number(n||0)); if(isNaN(x))return '0'; var s=String(Math.abs(x)); if(s.length<=3)return (x<0?'-':'')+s; var l=s.slice(-3),r=s.slice(0,-3); return (x<0?'-':'')+r.replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+l; }
 
 async function loadTrafficAnalytics() {
   try {
@@ -1782,7 +1782,7 @@ async function loadTrafficAnalytics() {
     document.getElementById('ana-today-atc').textContent = fmt2(t.add_to_cart);
     document.getElementById('ana-today-co').textContent  = fmt2(t.checkouts);
     document.getElementById('ana-today-pur').textContent = fmt2(t.purchases);
-    document.getElementById('ana-today-rev').textContent = '‚Çπ' + Number(t.revenue||0).toLocaleString('en-IN');
+    document.getElementById('ana-today-rev').textContent = '‚Çπ' + fmt2(t.revenue);
     document.getElementById('ana-today-orders').textContent = fmt2(t.order_count);
 
     // Traffic chart (default 7d)
@@ -1961,9 +1961,9 @@ function renderAnalytics() {
   });
   const avg = paid.length ? Math.round(rev / paid.length) : 0;
 
-  document.getElementById('ana-total-rev').textContent = '\u20B9' + rev.toLocaleString('en-IN');
+  document.getElementById('ana-total-rev').textContent = '\u20B9' + fmt2(rev);
   document.getElementById('ana-month-orders').textContent = thisMonth.length;
-  document.getElementById('ana-avg').textContent = '\u20B9' + avg.toLocaleString('en-IN');
+  document.getElementById('ana-avg').textContent = '\u20B9' + fmt2(avg);
   document.getElementById('ana-products').textContent = allProducts.filter(p => p.available !== false).length || '-';
 
   setChartRange(7, document.querySelector('.chart-range-btn.active'));
@@ -1999,7 +1999,7 @@ function setChartRange(days, btn) {
       responsive: true,
       plugins: { legend: { display: false } },
       scales: {
-        y: { beginAtZero: true, ticks: { callback: v => '\u20B9' + v.toLocaleString('en-IN') } }
+        y: { beginAtZero: true, ticks: { callback: v => '\u20B9' + fmt2(v) } }
       }
     }
   });
@@ -2305,8 +2305,8 @@ function renderProductTable() {
   table.style.display = 'table'; empty.style.display = 'none';
   document.getElementById('products-tbody').innerHTML = filtered.map(p => {
     const img = Array.isArray(p.images) && p.images[0] ? `<img src="${p.images[0]}" class="prod-thumb" loading="lazy">` : '<div class="prod-thumb" style="display:inline-block"></div>';
-    const price = '\u20B9' + Number(p.price || 0).toLocaleString('en-IN');
-    const compare = p.compare_at_price ? '<span style="text-decoration:line-through;color:#aaa;font-size:11px;margin-left:4px">\u20B9' + Number(p.compare_at_price).toLocaleString('en-IN') + '</span>' : '';
+    const price = '\u20B9' + fmt2(p.price);
+    const compare = p.compare_at_price ? '<span style="text-decoration:line-through;color:#aaa;font-size:11px;margin-left:4px">\u20B9' + fmt2(p.compare_at_price) + '</span>' : '';
     return `<tr>
       <td>${img}</td>
       <td><strong style="font-size:13px">${(p.title || '').replace(/^RAVYNN\s+/,'').slice(0,60)}</strong><br><span style="color:#aaa;font-size:11px">${p.handle || ''}</span></td>
