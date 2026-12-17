@@ -439,7 +439,7 @@ document.querySelector('.checkout-btn')?.addEventListener('click', function() {
       t.innerHTML = '<span class="toast-icon"></span><span class="toast-msg"></span>';
       document.body.appendChild(t);
     }
-    t.querySelector('.toast-icon').textContent = isError ? String.fromCharCode(10060) : String.fromCharCode(10003);
+    t.querySelector('.toast-icon').textContent = isError ? '\u2715' : String.fromCharCode(10003);
     t.querySelector('.toast-msg').textContent = msg;
     t.className = isError ? 'error' : '';
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ t.classList.add('show'); }); });

@@ -96,8 +96,8 @@ async function verify() {
 function showSuccess(orderId, amountPaise) {
   document.getElementById('icon').className = 'icon icon-success';
   document.getElementById('icon').innerHTML = '\u2713';
-  document.getElementById('ttl').textContent = 'Payment Successful!';
-  document.getElementById('msg').textContent = 'Your order has been confirmed. You\'ll receive a WhatsApp update soon.';
+  document.getElementById('ttl').textContent = 'Payment Successful';
+  document.getElementById('msg').textContent = 'Your order has been confirmed. You will receive an order update on WhatsApp shortly.';
   const rev = amountPaise ? amountPaise / 100 : 0;
   if (window.rvTrack) window.rvTrack('purchase', { order_id: orderId || null, revenue: rev });
   if (window.fbq) window.fbq('track', 'Purchase', { value: rev, currency: 'INR', content_type: 'product' });

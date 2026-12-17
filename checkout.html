@@ -388,7 +388,7 @@ body{font-family:'Inter',sans-serif;font-size:14px;color:#1a1a1a;background:#fff
         <div class="co-confirm-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
-        <h2>Order placed!</h2>
+        <h2>Order Confirmed</h2>
         <p>Thank you for shopping with RAVYNN.</p>
         <div class="co-order-num" id="confirm-order-num"></div>
         <div class="co-confirm-details" id="confirm-details"></div>
@@ -546,10 +546,10 @@ function renderSidebar() {
   const threshold = SHIP_CONFIG.free_threshold ?? 0;
   if (threshold > 0 && sub < threshold && sub > 0) {
     bar.style.display = 'block';
-    bar.textContent = String.fromCodePoint(128666) + ' Add ' + fmt(threshold - sub) + ' more for free shipping!';
+    bar.textContent = 'Add ' + fmt(threshold - sub) + ' more to qualify for free shipping';
   } else if (threshold === 0 || sub >= threshold) {
     bar.style.display = 'block';
-    bar.textContent = String.fromCodePoint(127881) + ' Free shipping on your order!';
+    bar.textContent = 'Free shipping applied to your order';
     bar.style.background = '#e8f5e9';
   } else { bar.style.display = 'none'; }
 
@@ -578,7 +578,7 @@ function renderSidebar() {
   } else {
     prepRow.style.display = 'none';
   }
-  if (disc > 0 && savNote) { savNote.style.display = 'block'; savNote.textContent = '\u2713 You\'re saving ' + fmt(disc) + ' on this order!'; }
+  if (disc > 0 && savNote) { savNote.style.display = 'block'; savNote.textContent = 'You are saving ' + fmt(disc) + ' on this order'; }
   else if (savNote) savNote.style.display = 'none';
 
   document.getElementById('sum-shipping').innerHTML = ship === 0
