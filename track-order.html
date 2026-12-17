@@ -190,7 +190,7 @@ async function trackOrder() {
 
   errEl.style.display = 'none';
   if (!orderId) { errEl.textContent = 'Please enter your Order ID.'; errEl.style.display = 'block'; return; }
-  if (!phone || phone.length !== 10) { errEl.textContent = 'Please enter the 10-digit mobile number you used while ordering (not email).'; errEl.style.display = 'block'; return; }
+  if (!phone || phone.length !== 10) { errEl.textContent = 'Please enter the 10-digit mobile number registered with your order. Email addresses are not accepted here.'; errEl.style.display = 'block'; return; }
 
   const btn = document.getElementById('track-btn');
   btn.textContent = 'Searching...';
