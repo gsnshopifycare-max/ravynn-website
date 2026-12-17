@@ -1308,7 +1308,7 @@ function loadOrders() {
   document.getElementById('orders-loading').style.display = 'block';
   document.getElementById('orders-table').style.display = 'none';
   document.getElementById('orders-empty').style.display = 'none';
-  fetch('/api/orders?limit=200', { headers: { 'x-admin-key': ADMIN_KEY } })
+  fetch('/api/orders?limit=5000', { headers: { 'x-admin-key': ADMIN_KEY } })
     .then(r => r.json())
     .then(d => processOrders(d.orders || []))
     .catch(() => { document.getElementById('orders-loading').textContent = 'Error loading orders.'; });
@@ -1573,7 +1573,12 @@ async function bookDlv(orderId) {
       closeDrawer();
       renderOrderRows(allOrders);
     } else {
-      alert('Delhivery error: ' + (d.error || JSON.stringify(d)));
+      const errMsg = d.error || '';
+      if (errMsg.toLowerCase().includes('non serviceable') || errMsg.toLowerCase().includes('serviceable')) {
+        alert('Pincode not serviceable by Delhivery.\n\nDetails: ' + errMsg);
+      } else {
+        alert('Delhivery error: ' + errMsg);
+      }
     }
   } catch (e) { alert('Error: ' + e.message); }
 }

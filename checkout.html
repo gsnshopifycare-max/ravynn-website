@@ -815,7 +815,7 @@ function buildWAMsg(payMethod) {
   const state = document.getElementById('inp-state').value;
   const { sub, couponDisc, prepaidDisc, disc, ship, total } = calcTotals();
   const method = document.querySelector('input[name="shipping"]:checked')?.value || 'standard';
-  const orderNum = 'RVN' + Date.now().toString().slice(-6);
+  const orderNum = 'RVN' + Date.now().toString().slice(-8);
   const lines = cartItems.map(i => `  \u2022 ${i.title.replace(/^RAVYNN\s+/,'')} | Size: ${i.size} | Qty: ${i.qty} | ${fmt(i.price * i.qty)}`).join('\n');
 
   return {

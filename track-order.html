@@ -105,7 +105,7 @@ body{font-family:'Inter',sans-serif;background:#fff;color:#111}
     <h2>Order Lookup</h2>
     <div class="field">
       <label>Order ID</label>
-      <input type="text" id="track-order-id" placeholder="e.g. RVN-2024-1234" autocomplete="off">
+      <input type="text" id="track-order-id" placeholder="e.g. RVN38123456" autocomplete="off">
     </div>
     <div class="field">
       <label>Phone Number</label>
@@ -182,7 +182,7 @@ const STATUS_MAP = {
 function fmt(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
 
 async function trackOrder() {
-  const orderId = document.getElementById('track-order-id').value.trim().toUpperCase();
+  const orderId = document.getElementById('track-order-id').value.trim().toUpperCase().replace(/^#/, '');
   const phone   = document.getElementById('track-phone').value.trim().replace(/\D/g,'');
   const errEl   = document.getElementById('track-error');
   const resultEl = document.getElementById('track-result');
@@ -190,7 +190,7 @@ async function trackOrder() {
 
   errEl.style.display = 'none';
   if (!orderId) { errEl.textContent = 'Please enter your Order ID.'; errEl.style.display = 'block'; return; }
-  if (!phone || phone.length !== 10) { errEl.textContent = 'Please enter a valid 10-digit phone number.'; errEl.style.display = 'block'; return; }
+  if (!phone || phone.length !== 10) { errEl.textContent = 'Please enter the 10-digit mobile number you used while ordering (not email).'; errEl.style.display = 'block'; return; }
 
   const btn = document.getElementById('track-btn');
   btn.textContent = 'Searching...';
