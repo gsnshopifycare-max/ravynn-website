@@ -200,10 +200,10 @@ async function trackOrder() {
     let order = null;
     // Try Neon DB via API first
     try {
-      const res = await fetch(`/api/orders?id=${encodeURIComponent(orderId)}`);
+      const res = await fetch(`/api/orders?track=1&id=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`);
       if (res.ok) {
         const data = await res.json();
-        if (data.order && String(data.order.customer_phone).replace(/\D/g,'').slice(-10) === phone) {
+        if (data.order) {
           order = data.order;
           order._source = 'neon';
         }
@@ -232,12 +232,14 @@ async function trackOrder() {
       return;
     }
 
+    const matchedByPhone = !!order.matched_by_phone;
     const status = order.payment_status || order.status || 'pending';
     const s = STATUS_MAP[status] || STATUS_MAP.pending;
     const items = Array.isArray(order.items) ? order.items : (order.items ? JSON.parse(order.items) : []);
     const addr  = typeof order.address === 'object' ? order.address : (order.address ? JSON.parse(order.address) : {});
 
     contentEl.innerHTML = `<div class="order-card">
+      ${matchedByPhone ? `<div style="background:#fff8e1;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px">We could not find order ${orderId}. Showing your most recent order linked to this phone number. Your correct Order ID is ${order.id}.</div>` : ''}
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
         <div>
           <div class="order-id">${s.icon} Order #${order.id || orderId}</div>
