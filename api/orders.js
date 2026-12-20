@@ -41,6 +41,7 @@ export default async function handler(req, res) {
       created_at: o.created_at,
       tracking_id: o.awb_number || o.tracking_number || null,
       courier: o.awb_number ? 'Delhivery' : null,
+      delhivery_status: /^error/i.test(o.delhivery_status || '') ? null : (o.delhivery_status || null),
       ...extra,
     });
     try {
