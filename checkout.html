@@ -360,6 +360,8 @@ body{font-family:'Inter',sans-serif;font-size:14px;color:#1a1a1a;background:#fff
         </div>
       </div>
 
+      <div id="cod-unavail-note" style="display:none;font-size:12px;color:#8a5a00;background:#fff8e1;border-radius:6px;padding:10px 12px;margin-bottom:14px">Cash on Delivery is not available for your pincode. Please pay online to place your order.</div>
+
       <button class="co-cta" id="btn-place-order">Pay with Razorpay &#8594;</button>
       <span class="co-back-link" onclick="goTo(2)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
@@ -935,6 +937,10 @@ function toggleSummary() {
 //  Event listeners 
 document.getElementById('btn-to-shipping').addEventListener('click', async () => {
   if (!validateContact()) return;
+  if (!(await ensurePincodeServiceable())) {
+    document.getElementById('f-pincode').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   // Check first-order coupon restriction via backend
   if (appliedCoupon && appliedCoupon.not_first_order) {
     const phone = document.getElementById('inp-phone').value.trim().replace(/\D/g, '').slice(-10);
@@ -991,6 +997,52 @@ document.getElementById('co-apply-btn').addEventListener('click', applyCoupon);
 document.getElementById('co-coupon').addEventListener('keydown', e => { if (e.key === 'Enter') applyCoupon(); });
 
 // Auto-detect city from pincode
+const PIN_MSG_DEFAULT = 'Enter valid 6-digit pincode';
+const PIN_MSG_BLOCKED = 'Sorry, we do not currently deliver to this pincode. Please use a different address or contact us on WhatsApp.';
+const pinCache = {};
+
+async function lookupPincode(pin) {
+  if (pinCache[pin]) return pinCache[pin];
+  try {
+    const r = await fetch('/api/shipping?pincode=' + pin);
+    const d = await r.json();
+    if (d && d.checked) pinCache[pin] = d;
+    return d || { serviceable: true, cod: true };
+  } catch (e) {
+    return { serviceable: true, cod: true };
+  }
+}
+
+function applyPinStatus(pin, st) {
+  const field = document.getElementById('f-pincode');
+  const msg = field.querySelector('.co-err');
+  const blocked = st.serviceable === false;
+  msg.textContent = blocked ? PIN_MSG_BLOCKED : PIN_MSG_DEFAULT;
+  if (blocked) field.classList.add('error');
+  else if (/^\d{6}$/.test(pin)) field.classList.remove('error');
+
+  const codOff = st.cod === false && !blocked;
+  const codOpt = document.querySelector('.co-pay-opt[data-pay="cod"]');
+  const note = document.getElementById('cod-unavail-note');
+  if (codOpt) codOpt.style.display = codOff ? 'none' : '';
+  if (note) note.style.display = codOff ? 'block' : 'none';
+  if (codOff && document.querySelector('input[name="payment"]:checked')?.value === 'cod') selectPay('card');
+}
+
+async function ensurePincodeServiceable() {
+  const pin = document.getElementById('inp-pincode').value.trim();
+  if (!/^\d{6}$/.test(pin)) return true;
+  const st = await lookupPincode(pin);
+  applyPinStatus(pin, st);
+  return st.serviceable !== false;
+}
+
+document.getElementById('inp-pincode').addEventListener('input', function() {
+  const pin = this.value.trim();
+  if (/^\d{6}$/.test(pin)) ensurePincodeServiceable();
+  else applyPinStatus(pin, { serviceable: true, cod: true });
+});
+
 document.getElementById('inp-pincode').addEventListener('blur', async function() {
   const pin = this.value.trim();
   if (!/^\d{6}$/.test(pin)) return;
