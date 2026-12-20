@@ -535,7 +535,8 @@ auth.onAuthStateChanged(function(user) {
           STATE.profileAddress = { address: d.address||'', city: d.city||'', pincode: d.pincode||'', state: d.state||'' };
         }
         if (STATE.phone) {
-          return db.collection('orders').where('customer.phone', '==', STATE.phone).get();
+          var p10 = String(STATE.phone).replace(/\D/g, '').slice(-10);
+          return db.collection('orders').where('customer.phone', 'in', [p10, '+91' + p10, '91' + p10, '+91 ' + p10, STATE.phone]).get();
         }
         return null;
       })
@@ -599,7 +600,7 @@ document.querySelectorAll('.tab').forEach(function(btn) {
 function renderOrders() {
   var el = document.getElementById('orders-content');
   if (!STATE.orders.length) {
-    el.innerHTML = '<div class="empty-state"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><p>No orders found yet.</p><a href="collection.html">Start Shopping &rarr;</a></div>';
+    el.innerHTML = '<div class="empty-state"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><p>' + (STATE.phone ? 'No orders found yet.' : 'Add the mobile number you used at checkout under the Profile tab to see your orders here.') + '</p><a href="collection.html">Start Shopping &rarr;</a></div>';
     return;
   }
   var html = '';

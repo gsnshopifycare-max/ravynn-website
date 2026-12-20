@@ -805,7 +805,7 @@ async function saveOrderToFirebase(orderData) {
 }
 
 //  Build WhatsApp order message 
-function buildWAMsg(payMethod) {
+function buildWAMsg(payMethod, existingOrderNum) {
   const phone = document.getElementById('inp-phone').value.trim();
   const name  = document.getElementById('inp-name').value.trim();
   const addr1 = document.getElementById('inp-addr1').value.trim();
@@ -815,7 +815,7 @@ function buildWAMsg(payMethod) {
   const state = document.getElementById('inp-state').value;
   const { sub, couponDisc, prepaidDisc, disc, ship, total } = calcTotals();
   const method = document.querySelector('input[name="shipping"]:checked')?.value || 'standard';
-  const orderNum = 'RVN' + Date.now().toString().slice(-8);
+  const orderNum = existingOrderNum || ('RVN' + Date.now().toString().slice(-8));
   const lines = cartItems.map(i => `  \u2022 ${i.title.replace(/^RAVYNN\s+/,'')} | Size: ${i.size} | Qty: ${i.qty} | ${fmt(i.price * i.qty)}`).join('\n');
 
   return {
@@ -826,6 +826,7 @@ function buildWAMsg(payMethod) {
 
 //  Order confirmation page 
 async function showConfirmation(orderNum, payMethod) {
+  const waOrderMsg = buildWAMsg(payMethod, orderNum).msg;
   const phone = document.getElementById('inp-phone').value.trim();
   const name  = document.getElementById('inp-name').value.trim();
   const addr1 = document.getElementById('inp-addr1').value.trim();
@@ -880,8 +881,7 @@ async function showConfirmation(orderNum, payMethod) {
      <strong>Order total</strong>${fmt(total)}`;
 
   document.getElementById('btn-wa-confirm').onclick = () => {
-    const { msg } = buildWAMsg(payMethod);
-    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waOrderMsg)}`, '_blank');
   };
 
   localStorage.removeItem('ravynn_cart');
