@@ -534,6 +534,16 @@ auth.onAuthStateChanged(function(user) {
           STATE.profileName    = d.name || '';
           STATE.profileAddress = { address: d.address||'', city: d.city||'', pincode: d.pincode||'', state: d.state||'' };
         }
+        if (!STATE.phone) {
+          try {
+            var saved = JSON.parse(localStorage.getItem('ravynn_customer') || 'null');
+            var sp = saved && String(saved.phone || '').replace(/\D/g, '').slice(-10);
+            if (sp && sp.length === 10) {
+              STATE.phone = sp;
+              db.collection('customers').doc(user.uid).set({ phone: sp, email: STATE.email, updatedAt: new Date().toISOString() }, { merge: true }).catch(function() {});
+            }
+          } catch (e) {}
+        }
         if (STATE.phone) {
           var p10 = String(STATE.phone).replace(/\D/g, '').slice(-10);
           return db.collection('orders').where('customer.phone', 'in', [p10, '+91' + p10, '91' + p10, '+91 ' + p10, STATE.phone]).get();
