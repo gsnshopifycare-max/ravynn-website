@@ -57,6 +57,7 @@ body{font-family:'Inter',sans-serif;background:#fff;color:#111}
 .status-confirmed{background:#d1e7dd;color:#0a3622}
 .status-shipped{background:#cfe2ff;color:#084298}
 .status-delivered{background:#d1e7dd;color:#0a3622}
+.status-cancelled{background:#f8d7da;color:#842029}
 .order-items{margin-top:12px;border-top:1px solid #f0f0f0;padding-top:12px}
 .order-item{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;color:#444}
 .order-total{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:8px;padding-top:8px;border-top:1px solid #f0f0f0}
@@ -177,7 +178,28 @@ const STATUS_MAP = {
   confirmed: { label: 'Confirmed',     cls: 'status-confirmed', icon: '\u2705' },
   shipped:   { label: 'Shipped',       cls: 'status-shipped',   icon: '\uD83D\uDE9A' },
   delivered: { label: 'Delivered',     cls: 'status-delivered', icon: '\uD83C\uDF89' },
+  arranged:  { label: 'Shipping Arranged', cls: 'status-confirmed', icon: '\uD83D\uDCE6' },
+  cancelled: { label: 'Cancelled',     cls: 'status-cancelled', icon: '\u274C' },
 };
+const STATUS_NOTE = {
+  pending:   'We have received your order and are preparing it for dispatch. You will receive an update on WhatsApp once it ships.',
+  confirmed: 'Your order is confirmed and is being prepared for dispatch.',
+  arranged:  'Your shipment has been arranged with our courier partner and will be picked up shortly.',
+  shipped:   'Your order is on its way.',
+  delivered: 'Your order has been delivered. Thank you for shopping with RAVYNN.',
+  cancelled: 'This order has been cancelled. Please contact us on WhatsApp if you need help.',
+};
+function resolveStatus(o) {
+  const pay = String(o.payment_status || o.status || 'pending').toLowerCase();
+  const ful = String(o.fulfillment_status || '').toLowerCase();
+  const dlv = String(o.delhivery_status || '').toLowerCase();
+  if (pay === 'cancelled') return 'cancelled';
+  if (dlv === 'delivered' || ful === 'delivered') return 'delivered';
+  if (ful === 'shipped' || ful === 'fulfilled' || ['in-transit', 'dispatched', 'picked-up'].includes(dlv)) return 'shipped';
+  if (o.tracking_id) return 'arranged';
+  if (pay === 'paid') return 'confirmed';
+  return 'pending';
+}
 
 function fmt(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
 
@@ -233,13 +255,13 @@ async function trackOrder() {
     }
 
     const matchedByPhone = !!order.matched_by_phone;
-    const status = order.payment_status || order.status || 'pending';
+    const status = resolveStatus(order);
     const s = STATUS_MAP[status] || STATUS_MAP.pending;
     const items = Array.isArray(order.items) ? order.items : (order.items ? JSON.parse(order.items) : []);
     const addr  = typeof order.address === 'object' ? order.address : (order.address ? JSON.parse(order.address) : {});
 
     contentEl.innerHTML = `<div class="order-card">
-      ${matchedByPhone ? `<div style="background:#fff8e1;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px">We could not find order ${orderId}. Showing your most recent order linked to this phone number. Your correct Order ID is ${order.id}.</div>` : ''}
+      ${matchedByPhone ? `<div style="background:#fff8e1;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px">Order ID ${orderId} is not an exact match. Showing the most recent order linked to your phone number. Your Order ID is ${order.id}.</div>` : ''}
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
         <div>
           <div class="order-id">${s.icon} Order #${order.id || orderId}</div>
@@ -247,6 +269,7 @@ async function trackOrder() {
         </div>
         <span class="order-status ${s.cls}">${s.label}</span>
       </div>
+      <div style="font-size:13px;color:#444;margin-bottom:12px;line-height:1.5">${STATUS_NOTE[status] || ''}</div>
       ${order.tracking_id ? `<div style="background:#f0f8ff;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px">
         \uD83D\uDCCD Tracking ID: <strong>${order.tracking_id}</strong>
         ${order.courier ? ` (${order.courier})` : ''}
