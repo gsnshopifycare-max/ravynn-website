@@ -28,6 +28,40 @@ export default async function handler(req, res) {
     } catch { return res.status(500).json({ error: 'Server error' }); }
   }
 
+  // Public: customer order tracking (verified by phone, limited fields only)
+  if (req.method === 'GET' && req.query.track === '1') {
+    const rawId = String(req.query.id || '').trim().toUpperCase().replace(/^#/, '');
+    const phone10 = String(req.query.phone || '').replace(/\D/g, '').slice(-10);
+    if (!rawId || phone10.length !== 10) return res.status(400).json({ error: 'Order ID and 10-digit phone required' });
+    const pick = (o, extra) => ({
+      id: o.id,
+      payment_status: o.payment_status,
+      fulfillment_status: o.fulfillment_status || null,
+      amount: o.amount,
+      created_at: o.created_at,
+      tracking_id: o.awb_number || o.tracking_number || null,
+      courier: o.awb_number ? 'Delhivery' : null,
+      ...extra,
+    });
+    try {
+      const rows = await sql`SELECT * FROM orders WHERE id = ${rawId} LIMIT 1`;
+      const o = rows[0];
+      if (o && String(o.customer_phone || '').replace(/\D/g, '').slice(-10) === phone10) {
+        let items = o.items, address = o.address;
+        try { if (typeof items === 'string') items = JSON.parse(items); } catch { items = []; }
+        try { if (typeof address === 'string') address = JSON.parse(address); } catch { address = {}; }
+        return res.json({ order: pick(o, { items: items || [], address: address || {} }) });
+      }
+      const recent = await sql`
+        SELECT * FROM orders
+        WHERE RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', '', 'g'), 10) = ${phone10}
+        ORDER BY created_at DESC LIMIT 1
+      `;
+      if (recent[0]) return res.json({ order: pick(recent[0], { matched_by_phone: true }) });
+      return res.json({ order: null });
+    } catch { return res.status(500).json({ error: 'Server error' }); }
+  }
+
   // Public: check if phone number has previous orders
   if (req.method === 'GET' && req.query.check_returning === '1') {
     const { phone } = req.query;
