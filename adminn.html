@@ -1433,7 +1433,7 @@ function renderOrderRows(orders) {
   document.getElementById('orders-empty').style.display = 'none';
   document.getElementById('orders-tbody').innerHTML = orders.map(o => {
     const date = o.created_at ? new Date(o.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '-';
-    const payBadge = o.payment_status === 'paid' ? 'badge-paid' : o.payment_status === 'failed' ? 'badge-failed' : 'badge-pending';
+    const payBadge = o.payment_status === 'paid' ? 'badge-paid' : (o.payment_status === 'failed' || o.payment_status === 'cancelled') ? 'badge-failed' : 'badge-pending';
     const fulfill = o.fulfillment_status || 'unfulfilled';
     const fulfillBadge = fulfill === 'shipped' ? 'badge-shipped' : 'badge-unfulfilled';
     const itemCount = Array.isArray(o.items) ? o.items.length : 0;
@@ -1455,7 +1455,7 @@ function renderOrderRows(orders) {
       <td><strong>\u20B9${fmt2(o.amount)}</strong></td>
       <td style="text-transform:capitalize">${payVia(o)}</td>
       <td><span class="adm-badge ${payBadge}">${o.payment_status||'pending'}</span></td>
-      <td><span class="adm-badge ${fulfillBadge}">${fulfill}</span></td>
+      <td><span class="adm-badge ${fulfillBadge}">${fulfill}</span>${o.delhivery_status === 'cancelled' && o.payment_status !== 'cancelled' ? '<br><span class="adm-badge badge-failed" style="margin-top:4px">shipment cancelled</span>' : ''}</td>
       <td style="color:#888;font-size:12px">${date}</td>
     </tr>`;
   }).join('');
@@ -1701,8 +1701,14 @@ async function cancelDlv(orderId, awb) {
       const o = allOrders.find(x => String(x.id) === String(orderId));
       if (o) o.delhivery_status = 'cancelled';
       alert('Cancelled on Delhivery');
+      if (o && o.payment_status !== 'cancelled' && confirm('The Delhivery shipment is cancelled. Do you also want to mark order #' + orderId + ' as cancelled?\n\nChoose Cancel if you plan to rebook this order.')) {
+        try {
+          const pr = await fetch('/api/orders', { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY }, body: JSON.stringify({ id: orderId, payment_status: 'cancelled' }) });
+          if (pr.ok) o.payment_status = 'cancelled'; else alert('Could not mark the order as cancelled. Please try again.');
+        } catch (e2) { alert('Could not mark the order as cancelled: ' + e2.message); }
+      }
       closeDrawer();
-      renderOrderRows(allOrders);
+      processOrders(allOrders);
     } else {
       alert('Could not cancel the Delhivery shipment: ' + (d.error || 'Unknown error') + '\nIf needed, cancel it from the Delhivery panel.');
     }
