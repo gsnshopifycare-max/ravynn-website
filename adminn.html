@@ -1704,7 +1704,7 @@ async function cancelDlv(orderId, awb) {
       closeDrawer();
       renderOrderRows(allOrders);
     } else {
-      alert('Cancel error: ' + JSON.stringify(d));
+      alert('Could not cancel the Delhivery shipment: ' + (d.error || 'Unknown error') + '\nIf needed, cancel it from the Delhivery panel.');
     }
   } catch (e) { alert('Error: ' + e.message); }
 }
