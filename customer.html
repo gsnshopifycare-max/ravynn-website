@@ -538,6 +538,7 @@ function loadAccount() {
     STATE.profileName = p.name || '';
     STATE.profileAddress = { address: p.address || '', city: p.city || '', pincode: p.pincode || '', state: p.state || '' };
     STATE.orders = d.orders || [];
+    STATE.wallet = d.wallet || { balance: 0, transactions: [] };
     if (!STATE.name && STATE.orders.length && STATE.orders[0].customer) STATE.name = STATE.orders[0].customer.name || '';
   });
 }
@@ -583,7 +584,7 @@ function showDashboard() {
 // ---- LOGOUT ----
 document.getElementById('btn-logout').addEventListener('click', function() {
   auth.signOut().then(function() {
-    STATE = { uid:'', phone:'', name:'', email:'', orders:[], profileName:'', profileAddress:{} };
+    STATE = { uid:'', phone:'', name:'', email:'', orders:[], wallet:{ balance:0, transactions:[] }, profileName:'', profileAddress:{} };
     document.getElementById('dashboard').style.display = 'none';
     document.getElementById('auth-wrap').style.display = 'block';
     // reset tabs
@@ -724,33 +725,23 @@ function buildDetail(o, idx) {
 // ---- WALLET ----
 function renderWallet() {
   var el = document.getElementById('wallet-content');
-  if (!STATE.phone) {
-    el.innerHTML = '<div class="wallet-card"><div class="wc-label">Store Wallet Balance</div><div class="wc-amount">' + rs(0) + '</div><div class="wc-sub">Redeemable at checkout</div></div>';
-    return;
-  }
-  db.collection('wallets').doc(STATE.phone).get()
-    .then(function(snap) {
-      var bal = 0, txns = [];
-      if (snap.exists) { var w = snap.data(); bal = w.balance || 0; txns = Array.isArray(w.transactions) ? w.transactions : []; }
-      var html = '<div class="wallet-card"><div class="wc-label">Store Wallet Balance</div>';
-      html += '<div class="wc-amount">' + rs(bal) + '</div>';
-      html += '<div class="wc-sub">Redeemable at checkout</div></div>';
-      if (txns.length) {
-        html += '<div class="section-title">Transaction History</div><div>';
-        txns.slice().sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0);}).forEach(function(t) {
-          var cr = t.type === 'credit' || t.amount > 0;
-          html += '<div class="txn-item"><div><div class="txn-desc">' + (t.description || (cr ? 'Wallet Credit' : 'Wallet Used')) + '</div><div class="txn-date">' + fdate(t.date) + '</div></div>';
-          html += '<div class="txn-amt ' + (cr ? 'txn-credit' : 'txn-debit') + '">' + (cr ? '+' : '-') + rs(Math.abs(t.amount)) + '</div></div>';
-        });
-        html += '</div>';
-      } else {
-        html += '<div style="text-align:center;padding:30px;color:#bbb;font-size:13px">No transactions yet.</div>';
-      }
-      el.innerHTML = html;
-    })
-    .catch(function() {
-      el.innerHTML = '<div class="wallet-card"><div class="wc-label">Store Wallet Balance</div><div class="wc-amount">' + rs(0) + '</div><div class="wc-sub">Redeemable at checkout</div></div>';
+  var w = STATE.wallet || { balance: 0, transactions: [] };
+  var txns = Array.isArray(w.transactions) ? w.transactions : [];
+  var html = '<div class="wallet-card"><div class="wc-label">Store Wallet Balance</div>';
+  html += '<div class="wc-amount">' + rs(w.balance || 0) + '</div>';
+  html += '<div class="wc-sub">Redeemable at checkout</div></div>';
+  if (txns.length) {
+    html += '<div class="section-title">Transaction History</div><div>';
+    txns.forEach(function(t) {
+      var cr = t.type === 'credit';
+      html += '<div class="txn-item"><div><div class="txn-desc">' + (t.description || (cr ? 'Wallet Credit' : 'Wallet Used')) + '</div><div class="txn-date">' + fdate(t.date) + '</div></div>';
+      html += '<div class="txn-amt ' + (cr ? 'txn-credit' : 'txn-debit') + '">' + (cr ? '+' : '-') + rs(Math.abs(t.amount)) + '</div></div>';
     });
+    html += '</div>';
+  } else {
+    html += '<div style="text-align:center;padding:30px;color:#bbb;font-size:13px">No transactions yet.</div>';
+  }
+  el.innerHTML = html;
 }
 
 // ---- PROFILE ----

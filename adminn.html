@@ -509,6 +509,11 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           Abandoned Cart
         </button>
+        <button class="adm-nav-btn" onclick="showTab('requests')" id="nav-requests">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+          Requests
+          <span class="nav-badge" id="requests-nav-badge" style="display:none">0</span>
+        </button>
       </nav>
 
       <!-- Logout at bottom -->
@@ -928,6 +933,19 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
         <div id="leads-list"><p style="color:#aaa;padding:20px 0">Loading...</p></div>
       </div>
 
+      <!-- Customer Requests Tab -->
+      <div class="adm-tab" id="tab-requests">
+        <div class="adm-section-title">Customer Requests</div>
+        <div class="adm-section-sub">Cancellation, return and replacement requests submitted by customers from their account page.</div>
+        <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+          <button onclick="loadRequests('pending')" class="chart-range-btn active" id="req-btn-pending" style="font-weight:700">Pending</button>
+          <button onclick="loadRequests('resolved')" class="chart-range-btn" id="req-btn-resolved">Resolved</button>
+          <button onclick="loadRequests('all')" class="chart-range-btn" id="req-btn-all">All</button>
+          <span id="req-count" style="font-size:12px;color:#888;align-self:center;margin-left:auto"></span>
+        </div>
+        <div id="req-list"><p style="color:#aaa;padding:20px 0">Loading...</p></div>
+      </div>
+
     </div>
   </div>
 </div>
@@ -1159,6 +1177,71 @@ async function reviewAction(id, action) {
   loadAdminReviews();
 }
 
+let allRequests = [];
+const reqEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+async function loadRequests(filter) {
+  filter = filter || 'pending';
+  document.querySelectorAll('[id^="req-btn-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('req-btn-' + filter)?.classList.add('active');
+  const list = document.getElementById('req-list');
+  const countEl = document.getElementById('req-count');
+  list.innerHTML = '<p style="color:#aaa;padding:20px 0">Loading...</p>';
+  try {
+    const r = await fetch('/api/orders?type=requests&_=' + Date.now(), { headers: { 'x-admin-key': ADMIN_KEY }, cache: 'no-store' });
+    const data = await r.json();
+    if (!r.ok) { list.innerHTML = '<p style="color:#c00">API error: ' + reqEsc(data.error || r.status) + '</p>'; return; }
+    allRequests = data.requests || [];
+    const pendingCount = allRequests.filter(x => x.status !== 'resolved').length;
+    const badge = document.getElementById('requests-nav-badge');
+    if (badge) { badge.textContent = pendingCount; badge.style.display = pendingCount ? '' : 'none'; }
+    const rows = filter === 'all' ? allRequests : allRequests.filter(x => (x.status === 'resolved') === (filter === 'resolved'));
+    countEl.textContent = rows.length + ' request' + (rows.length !== 1 ? 's' : '');
+    if (!rows.length) { list.innerHTML = '<p style="color:#aaa;padding:20px 0">No ' + (filter === 'all' ? '' : filter + ' ') + 'requests.</p>'; return; }
+    const fmtDt = d => { const dt = new Date(d); return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' ' + dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }); };
+    const typeLabel = { cancel: 'Cancel', return: 'Return', replace: 'Replace' };
+    const typeColor = { cancel: '#c0392b', return: '#b36b00', replace: '#1a5fb4' };
+    list.innerHTML = `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:760px">
+      <thead><tr style="background:#f5f5f5">
+        <th style="padding:10px 12px;text-align:left;font-weight:700">Order</th>
+        <th style="padding:10px 12px;text-align:left;font-weight:700">Type</th>
+        <th style="padding:10px 12px;text-align:left;font-weight:700">Customer</th>
+        <th style="padding:10px 12px;text-align:left;font-weight:700">Reason</th>
+        <th style="padding:10px 12px;text-align:center;font-weight:700">Status</th>
+        <th style="padding:10px 12px;text-align:right;font-weight:700">Requested</th>
+        <th style="padding:10px 12px;text-align:center;font-weight:700">Action</th>
+      </tr></thead>
+      <tbody>${rows.map(q => {
+        const done = q.status === 'resolved';
+        const msg = 'Hi ' + (q.name || '') + ', this is RAVYNN regarding your ' + (typeLabel[q.type] || '').toLowerCase() + ' request for order ' + q.order_id + '.';
+        const wa = q.phone ? 'https://wa.me/91' + String(q.phone).replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(msg) : '';
+        return `<tr style="border-top:1px solid #f0f0f0;${done ? '' : 'background:#fffbf8'}">
+          <td style="padding:10px 12px;font-weight:700">${reqEsc(q.order_id)}<div style="font-size:11px;color:#888;font-weight:400">${q.order_amount != null ? '₹' + Number(q.order_amount).toLocaleString('en-IN') + ' · ' + reqEsc(q.order_status || '') : ''}</div></td>
+          <td style="padding:10px 12px"><span style="font-weight:700;color:${typeColor[q.type] || '#000'}">${reqEsc(typeLabel[q.type] || q.type)}</span></td>
+          <td style="padding:10px 12px"><div style="font-weight:600">${reqEsc(q.name || '-')}</div><div style="font-size:11px;color:#888">${reqEsc(q.phone || '')}</div></td>
+          <td style="padding:10px 12px;max-width:260px"><div>${reqEsc(q.reason || '-')}</div>${q.comment ? '<div style="font-size:12px;color:#666;margin-top:3px">' + reqEsc(q.comment) + '</div>' : ''}</td>
+          <td style="padding:10px 12px;text-align:center">${done
+            ? '<span style="background:#e8f5e9;color:#2d7a3e;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:700">Resolved</span>'
+            : '<span style="background:#fff3cd;color:#856404;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:700">Pending</span>'}</td>
+          <td style="padding:10px 12px;text-align:right;color:#aaa;font-size:11px;white-space:nowrap">${q.created_at ? fmtDt(q.created_at) : '-'}</td>
+          <td style="padding:10px 12px;text-align:center;white-space:nowrap">
+            ${wa ? `<a href="${wa}" target="_blank" rel="noopener" style="display:inline-block;background:#25D366;color:#fff;padding:5px 10px;border-radius:4px;font-size:11px;font-weight:700;text-decoration:none;margin-right:4px">WhatsApp</a>` : ''}
+            <button onclick="setRequestStatus(${Number(q.id)}, '${done ? 'pending' : 'resolved'}', '${filter}')" style="border:1px solid #ccc;background:#fff;padding:5px 10px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer">${done ? 'Reopen' : 'Mark resolved'}</button>
+          </td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+  } catch (e) { list.innerHTML = '<p style="color:#c00">Error: ' + reqEsc(e.message) + '</p>'; }
+}
+
+async function setRequestStatus(id, status, filter) {
+  try {
+    const r = await fetch('/api/orders', { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY }, body: JSON.stringify({ request_id: id, status }) });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); alert('Could not update request: ' + (d.error || r.status)); return; }
+    loadRequests(filter);
+  } catch (e) { alert('Could not update request: ' + e.message); }
+}
+
 async function loadLeads(filter) {
   document.querySelectorAll('[id^="leads-btn-"]').forEach(b => b.classList.remove('active'));
   document.getElementById('leads-btn-' + filter)?.classList.add('active');
@@ -1190,7 +1273,7 @@ async function loadLeads(filter) {
         const statusBadge = c.purchased
           ? '<span style="background:#e8f5e9;color:#2d7a3e;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:700">Purchased</span>'
           : '<span style="background:#fde8e8;color:#c0392b;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:700">Abandoned</span>';
-        const waLink = c.phone ? `https://wa.me/91${c.phone.replace(/\D/g,'')}?text=${encodeURIComponent('Hi ' + (c.name||'') + ', tumhara RAVYNN order complete nahi hua. Koi help chahiye?')}` : '';
+        const waLink = c.phone ? `https://wa.me/91${c.phone.replace(/\D/g,'')}?text=${encodeURIComponent('Hi ' + (c.name||'') + ', we noticed your RAVYNN order was not completed. Please let us know if you need any help.')}` : '';
         const products = (c.products||'').replace(/^RAVYNN\s+/g,'').slice(0,60);
         return `<tr style="border-top:1px solid #f0f0f0;${!c.purchased?'background:#fffbf8':''}">
           <td style="padding:10px 12px;font-weight:600">${c.name||'-'}</td>
@@ -1287,6 +1370,7 @@ function showTab(name) {
   if (name === 'shipping') { loadAtcToggle(); loadSidToggle(); loadShipping(); }
   if (name === 'reviews') { loadAdminReviews(); }
   if (name === 'leads') { loadLeads('all'); }
+  if (name === 'requests') { loadRequests('pending'); }
   if (window.innerWidth <= 768) closeMobileNav();
 }
 
