@@ -78,7 +78,11 @@ export default async function handler(req, res) {
         await sql`UPDATE orders SET awb_number = ${pkg.waybill}, delhivery_status = 'booked' WHERE id = ${order.id}`;
         return res.json({ success: true, waybill: pkg.waybill, result });
       }
-      return res.json({ success: false, error: result.error || JSON.stringify(result) });
+      const errMsg = pkg ? (pkg.remarks || pkg.status || JSON.stringify(result)) : (result.error || JSON.stringify(result));
+      if (pkg && pkg.remarks) {
+        await sql`UPDATE orders SET delhivery_status = ${'error: ' + pkg.remarks.slice(0, 100)} WHERE id = ${order.id}`;
+      }
+      return res.json({ success: false, error: errMsg });
     }
 
     if (action === 'track') {
@@ -104,11 +108,19 @@ export default async function handler(req, res) {
 
     if (action === 'cancel') {
       if (!waybill) return res.status(400).json({ error: 'waybill required' });
-      const r = await fetch(`${BASE}/api/p/edit?waybill=${waybill}&cancellation=true`, {
-        method: 'GET',
-        headers: { 'Authorization': `Token ${TOKEN}` }
+      const r = await fetch(`${BASE}/api/p/edit`, {
+        method: 'POST',
+        headers: { 'Authorization': `Token ${TOKEN}`, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ waybill: String(waybill), cancellation: 'true' }),
       });
-      const data = await r.json();
+      const text = await r.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch {}
+      const failed = !r.ok || !data || data.status === false || data.success === false || data.error;
+      if (failed) {
+        const reason = (data && (data.error || data.remarks || data.message || data.rmk)) || `Delhivery returned an unexpected response (HTTP ${r.status})`;
+        return res.status(502).json({ error: typeof reason === 'string' ? reason : JSON.stringify(reason) });
+      }
       if (orderId) await sql`UPDATE orders SET delhivery_status = 'cancelled' WHERE id = ${orderId}`;
       return res.json({ success: true, data });
     }
