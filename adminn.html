@@ -1311,7 +1311,7 @@ function doLogin() {
   const k = document.getElementById('admin-key-input').value.trim();
   if (!k) return;
   ADMIN_KEY = k;
-  fetch('/api/orders', { headers: { 'x-admin-key': k } })
+  fetch('/api/orders?limit=5000', { headers: { 'x-admin-key': k } })
     .then(r => {
       if (r.status === 401) throw new Error('Wrong password');
       return r.json();
