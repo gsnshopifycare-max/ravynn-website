@@ -1,9 +1,82 @@
 import { neon } from '@neondatabase/serverless';
 
+// Public Firebase web API key (the same one the site already ships to browsers).
+const FIREBASE_KEY = process.env.FIREBASE_API_KEY || 'AIzaSyCLJ4PwOPprXEQ5wfzVWmdzcCe-2dAfM8U';
+
+// Verifies the customer's Firebase login token and returns { uid, email } or null.
+async function verifyUser(req) {
+  const h = String(req.headers.authorization || '');
+  const idToken = h.startsWith('Bearer ') ? h.slice(7) : '';
+  if (!idToken) return null;
+  try {
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_KEY}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Referer: 'https://ravynn.in/' },
+      body: JSON.stringify({ idToken }),
+    });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const u = d.users && d.users[0];
+    return u ? { uid: u.localId, email: u.email || '' } : null;
+  } catch { return null; }
+}
+
+function accountStatus(o) {
+  const pay = String(o.payment_status || '').toLowerCase();
+  const ful = String(o.fulfillment_status || '').toLowerCase();
+  const dlv = String(o.delhivery_status || '').toLowerCase();
+  if (pay === 'cancelled') return 'cancelled';
+  if (dlv === 'delivered' || ful === 'delivered') return 'delivered';
+  if (ful === 'shipped' || ful === 'fulfilled' || ['in-transit', 'dispatched', 'picked-up'].includes(dlv)) return 'shipped';
+  if (pay === 'paid' || o.awb_number) return 'confirmed';
+  return 'pending';
+}
+
+function accountOrder(o) {
+  let items = o.items, addr = o.address;
+  try { if (typeof items === 'string') items = JSON.parse(items); } catch { items = []; }
+  try { if (typeof addr === 'string') addr = JSON.parse(addr); } catch { addr = {}; }
+  items = Array.isArray(items) ? items : [];
+  addr = addr || {};
+  const total = Number(o.amount) || 0;
+  const subtotal = items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 1), 0) || total;
+  return {
+    orderId: o.id,
+    _docId: o.id,
+    createdAt: o.created_at,
+    status: accountStatus(o),
+    items,
+    total,
+    subtotal,
+    discount: subtotal > total ? subtotal - total : 0,
+    shipping: total > subtotal ? total - subtotal : 0,
+    tracking_id: o.awb_number || o.tracking_number || null,
+    courier: o.awb_number ? 'Delhivery' : null,
+    customer: { name: o.customer_name || addr.name || '', phone: o.customer_phone || '', address: addr.address || '', city: addr.city || '', state: addr.state || '', pincode: addr.pincode || '' },
+  };
+}
+
+async function ensureAccountTables(sql) {
+  await sql`
+    CREATE TABLE IF NOT EXISTS registered_customers (
+      id BIGSERIAL PRIMARY KEY, uid TEXT UNIQUE, name TEXT, email TEXT, phone TEXT,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )`;
+  await sql`ALTER TABLE registered_customers ADD COLUMN IF NOT EXISTS address TEXT`;
+  await sql`ALTER TABLE registered_customers ADD COLUMN IF NOT EXISTS city TEXT`;
+  await sql`ALTER TABLE registered_customers ADD COLUMN IF NOT EXISTS pincode TEXT`;
+  await sql`ALTER TABLE registered_customers ADD COLUMN IF NOT EXISTS state TEXT`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS customer_requests (
+      id BIGSERIAL PRIMARY KEY, uid TEXT, order_id TEXT, type TEXT, reason TEXT, comment TEXT,
+      phone TEXT, email TEXT, name TEXT, status TEXT DEFAULT 'pending', created_at TIMESTAMPTZ DEFAULT NOW()
+    )`;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Key, x-admin-key');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Key, x-admin-key, Authorization');
   if (req.method === 'OPTIONS') return res.status(204).end();
 
   const sql = neon(process.env.DATABASE_URL);
@@ -25,6 +98,69 @@ export default async function handler(req, res) {
       }
       await sql`UPDATE orders SET payment_status = 'cancelled' WHERE id = ${orderId}`;
       return res.json({ success: true });
+    } catch { return res.status(500).json({ error: 'Server error' }); }
+  }
+
+  // Customer account (requires a valid Firebase login token): profile, orders and requests
+  if (req.query.account === '1' || req.query.profile === '1' || req.query.request === '1') {
+    const user = await verifyUser(req);
+    if (!user) return res.status(401).json({ error: 'Please sign in again' });
+    const phone10Of = v => String(v || '').replace(/\D/g, '').slice(-10);
+    try {
+      await ensureAccountTables(sql);
+
+      if (req.method === 'GET' && req.query.account === '1') {
+        const rows = await sql`SELECT * FROM registered_customers WHERE uid = ${user.uid} LIMIT 1`;
+        const p = rows[0] || {};
+        const phone = phone10Of(p.phone);
+        let orders = [];
+        if (phone.length === 10) {
+          const found = await sql`
+            SELECT * FROM orders
+            WHERE RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', '', 'g'), 10) = ${phone}
+            ORDER BY created_at DESC LIMIT 100`;
+          orders = found.map(accountOrder);
+        }
+        return res.json({
+          profile: { name: p.name || '', email: user.email, phone: phone.length === 10 ? phone : '', address: p.address || '', city: p.city || '', pincode: p.pincode || '', state: p.state || '' },
+          orders,
+        });
+      }
+
+      if (req.method === 'POST' && req.query.profile === '1') {
+        const b = req.body || {};
+        const phone = b.phone === undefined ? null : phone10Of(b.phone);
+        if (phone !== null && phone !== '' && phone.length !== 10) return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number.' });
+        const clean = v => (v === undefined || v === null) ? null : String(v).trim().slice(0, 200);
+        await sql`
+          INSERT INTO registered_customers (uid, name, email, phone, address, city, pincode, state)
+          VALUES (${user.uid}, ${clean(b.name)}, ${user.email}, ${phone || null}, ${clean(b.address)}, ${clean(b.city)}, ${clean(b.pincode)}, ${clean(b.state)})
+          ON CONFLICT (uid) DO UPDATE SET
+            name = COALESCE(EXCLUDED.name, registered_customers.name),
+            email = EXCLUDED.email,
+            phone = COALESCE(EXCLUDED.phone, registered_customers.phone),
+            address = COALESCE(EXCLUDED.address, registered_customers.address),
+            city = COALESCE(EXCLUDED.city, registered_customers.city),
+            pincode = COALESCE(EXCLUDED.pincode, registered_customers.pincode),
+            state = COALESCE(EXCLUDED.state, registered_customers.state)`;
+        return res.json({ ok: true });
+      }
+
+      if (req.method === 'POST' && req.query.request === '1') {
+        const b = req.body || {};
+        const type = ['cancel', 'return', 'replace'].includes(b.type) ? b.type : null;
+        if (!type || !b.orderId) return res.status(400).json({ error: 'Missing fields' });
+        const cust = (await sql`SELECT * FROM registered_customers WHERE uid = ${user.uid} LIMIT 1`)[0] || {};
+        const phone = phone10Of(cust.phone);
+        const ord = (await sql`SELECT customer_phone FROM orders WHERE id = ${String(b.orderId)} LIMIT 1`)[0];
+        if (!ord || phone.length !== 10 || phone10Of(ord.customer_phone) !== phone) return res.status(403).json({ error: 'Order does not belong to this account' });
+        await sql`
+          INSERT INTO customer_requests (uid, order_id, type, reason, comment, phone, email, name)
+          VALUES (${user.uid}, ${String(b.orderId)}, ${type}, ${String(b.reason || '').slice(0, 200)}, ${String(b.comment || '').slice(0, 1000)}, ${phone}, ${user.email}, ${cust.name || null})`;
+        return res.json({ ok: true });
+      }
+
+      return res.status(405).json({ error: 'Method not allowed' });
     } catch { return res.status(500).json({ error: 'Server error' }); }
   }
 
