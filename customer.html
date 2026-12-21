@@ -610,7 +610,7 @@ document.querySelectorAll('.tab').forEach(function(btn) {
 function renderOrders() {
   var el = document.getElementById('orders-content');
   if (!STATE.orders.length) {
-    el.innerHTML = '<div class="empty-state"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><p>' + (STATE.phone ? 'No orders found yet.' : 'Add the mobile number you used at checkout under the Profile tab to see your orders here.') + '</p><a href="collection.html">Start Shopping &rarr;</a></div>';
+    el.innerHTML = '<div class="empty-state"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><p>' + (STATE.phone ? 'No orders found yet.' : 'Add the mobile number you used at checkout to see your orders here.') + '</p>' + (STATE.phone ? '' : '<div style="max-width:300px;margin:12px auto 0;text-align:left"><input type="tel" id="oc-phone" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric" style="width:100%;border:1.5px solid #d4d4d4;border-radius:6px;padding:12px 14px;font-size:14px;margin-bottom:8px"><button class="btn-primary" id="oc-phone-btn" onclick="saveOrdersPhone()">Show My Orders</button><div class="form-error" id="oc-phone-err"></div></div>') + '<a href="collection.html">Start Shopping &rarr;</a></div>';
     return;
   }
   var html = '';
@@ -633,6 +633,20 @@ function renderOrders() {
     html += '<div class="order-detail" id="od-' + i + '">' + buildDetail(o, i) + '</div>';
   });
   el.innerHTML = html;
+}
+
+function saveOrdersPhone() {
+  var phone = (document.getElementById('oc-phone').value || '').replace(/\D/g, '').slice(-10);
+  var err = document.getElementById('oc-phone-err');
+  if (phone.length !== 10) { err.textContent = 'Please enter a valid 10-digit mobile number.'; err.style.display = 'block'; return; }
+  var btn = document.getElementById('oc-phone-btn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  db.collection('customers').doc(STATE.uid).set({ phone: phone, email: STATE.email, updatedAt: new Date().toISOString() }, { merge: true })
+    .then(function() { window.location.reload(); })
+    .catch(function() {
+      btn.disabled = false; btn.textContent = 'Show My Orders';
+      err.textContent = 'Could not save your number. Please try again.'; err.style.display = 'block';
+    });
 }
 
 function toggleDetail(i) {
