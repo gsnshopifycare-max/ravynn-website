@@ -67,6 +67,11 @@ async function ensureAccountTables(sql) {
   await sql`ALTER TABLE registered_customers ADD COLUMN IF NOT EXISTS pincode TEXT`;
   await sql`ALTER TABLE registered_customers ADD COLUMN IF NOT EXISTS state TEXT`;
   await sql`
+    CREATE TABLE IF NOT EXISTS wallet_transactions (
+      id BIGSERIAL PRIMARY KEY, phone TEXT, amount NUMERIC NOT NULL, description TEXT,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )`;
+  await sql`
     CREATE TABLE IF NOT EXISTS customer_requests (
       id BIGSERIAL PRIMARY KEY, uid TEXT, order_id TEXT, type TEXT, reason TEXT, comment TEXT,
       phone TEXT, email TEXT, name TEXT, status TEXT DEFAULT 'pending', created_at TIMESTAMPTZ DEFAULT NOW()
@@ -121,9 +126,21 @@ export default async function handler(req, res) {
             ORDER BY created_at DESC LIMIT 100`;
           orders = found.map(accountOrder);
         }
+        let wallet = { balance: 0, transactions: [] };
+        if (phone.length === 10) {
+          const tx = await sql`
+            SELECT amount, description, created_at FROM wallet_transactions
+            WHERE RIGHT(REGEXP_REPLACE(phone, '[^0-9]', '', 'g'), 10) = ${phone}
+            ORDER BY created_at DESC LIMIT 100`;
+          wallet = {
+            balance: tx.reduce((sum, t) => sum + Number(t.amount), 0),
+            transactions: tx.map(t => ({ amount: Number(t.amount), type: Number(t.amount) >= 0 ? 'credit' : 'debit', description: t.description || '', date: t.created_at })),
+          };
+        }
         return res.json({
           profile: { name: p.name || '', email: user.email, phone: phone.length === 10 ? phone : '', address: p.address || '', city: p.city || '', pincode: p.pincode || '', state: p.state || '' },
           orders,
+          wallet,
         });
       }
 
@@ -250,6 +267,17 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const { limit = 200, status, id, type } = req.query;
 
+      if (type === 'requests') {
+        await ensureAccountTables(sql);
+        const rows = await sql`
+          SELECT r.id, r.order_id, r.type, r.reason, r.comment, r.phone, r.email, r.name, r.status, r.created_at,
+                 o.amount AS order_amount, o.payment_status AS order_status
+          FROM customer_requests r
+          LEFT JOIN orders o ON o.id = r.order_id
+          ORDER BY r.created_at DESC LIMIT 500`;
+        return res.json({ requests: rows });
+      }
+
       if (type === 'customers') {
         try {
           await sql`CREATE TABLE IF NOT EXISTS registered_customers (id BIGSERIAL PRIMARY KEY, uid TEXT UNIQUE, name TEXT, email TEXT, phone TEXT, created_at TIMESTAMPTZ DEFAULT NOW())`;
@@ -281,6 +309,14 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       return res.status(400).json({ error: 'Missing type' });
+    }
+
+    if (req.method === 'PATCH' && req.body && req.body.request_id) {
+      const status = ['pending', 'resolved'].includes(req.body.status) ? req.body.status : null;
+      if (!status) return res.status(400).json({ error: 'Invalid status' });
+      await ensureAccountTables(sql);
+      await sql`UPDATE customer_requests SET status = ${status} WHERE id = ${Number(req.body.request_id)}`;
+      return res.json({ success: true });
     }
 
     if (req.method === 'PATCH') {
