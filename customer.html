@@ -476,15 +476,12 @@ function doSignup() {
   if (pass.length < 6) { showErr('s-error', 'Password must be at least 6 characters.'); return; }
   var btn = document.getElementById('s-btn');
   btn.disabled = true; btn.textContent = 'Creating account...';
-  auth.createUserWithEmailAndPassword(email, pass)
+  window.__signupPromise = auth.createUserWithEmailAndPassword(email, pass)
     .then(function(cred) {
-      var uid = cred.user.uid;
-      fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'register', uid: uid, name: name, email: email, phone: phone }) });
-      return db.collection('customers').doc(uid).set({
-        name: name, email: email, phone: phone,
-        createdAt: new Date().toISOString()
-      });
+      return cred.user.getIdToken().then(function(token) {
+        return fetch('/api/orders?profile=1', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ name: name, phone: phone }) });
+      }).catch(function() {});
     })
     .catch(function(err) {
       btn.disabled = false; btn.textContent = 'Create Account';
@@ -518,48 +515,50 @@ function doForgot() {
     });
 }
 
+// ---- SERVER API (verified with the customer's login token) ----
+function apiAuth(path, opts) {
+  opts = opts || {};
+  return auth.currentUser.getIdToken().then(function(token) {
+    opts.headers = Object.assign({ 'Authorization': 'Bearer ' + token }, opts.headers || {});
+    return fetch(path, opts).then(function(r) {
+      return r.json().catch(function() { return {}; }).then(function(d) {
+        if (!r.ok) throw new Error(d.error || 'Request failed');
+        return d;
+      });
+    });
+  });
+}
+
+function loadAccount() {
+  return apiAuth('/api/orders?account=1').then(function(d) {
+    var p = d.profile || {};
+    STATE.phone = p.phone || '';
+    STATE.name = p.name || '';
+    STATE.email = p.email || STATE.email;
+    STATE.profileName = p.name || '';
+    STATE.profileAddress = { address: p.address || '', city: p.city || '', pincode: p.pincode || '', state: p.state || '' };
+    STATE.orders = d.orders || [];
+    if (!STATE.name && STATE.orders.length && STATE.orders[0].customer) STATE.name = STATE.orders[0].customer.name || '';
+  });
+}
+
 // ---- AUTH STATE ----
 auth.onAuthStateChanged(function(user) {
   if (user) {
     // Logged in — load profile then orders
     STATE.uid = user.uid;
     STATE.email = user.email || '';
-    db.collection('customers').doc(user.uid).get()
-      .then(function(doc) {
-        if (doc.exists) {
-          var d = doc.data();
-          STATE.phone = d.phone || '';
-          STATE.name  = d.name  || '';
-          STATE.email = d.email || user.email || '';
-          STATE.profileName    = d.name || '';
-          STATE.profileAddress = { address: d.address||'', city: d.city||'', pincode: d.pincode||'', state: d.state||'' };
-        }
-        if (!STATE.phone) {
-          try {
-            var saved = JSON.parse(localStorage.getItem('ravynn_customer') || 'null');
-            var sp = saved && String(saved.phone || '').replace(/\D/g, '').slice(-10);
-            if (sp && sp.length === 10) {
-              STATE.phone = sp;
-              db.collection('customers').doc(user.uid).set({ phone: sp, email: STATE.email, updatedAt: new Date().toISOString() }, { merge: true }).catch(function() {});
-            }
-          } catch (e) {}
-        }
-        if (STATE.phone) {
-          var p10 = String(STATE.phone).replace(/\D/g, '').slice(-10);
-          return db.collection('orders').where('customer.phone', 'in', [p10, '+91' + p10, '91' + p10, '+91 ' + p10, STATE.phone]).get();
-        }
-        return null;
+    Promise.resolve(window.__signupPromise).catch(function() {})
+      .then(loadAccount)
+      .then(function() {
+        if (STATE.phone) return null;
+        var saved = null;
+        try { saved = JSON.parse(localStorage.getItem('ravynn_customer') || 'null'); } catch (e) {}
+        var sp = saved && String(saved.phone || '').replace(/\D/g, '').slice(-10);
+        if (!sp || sp.length !== 10) return null;
+        return apiAuth('/api/orders?profile=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: sp }) }).then(loadAccount);
       })
-      .then(function(snap) {
-        if (snap) {
-          var orders = [];
-          snap.forEach(function(doc) { var d = doc.data(); d._docId = doc.id; orders.push(d); });
-          orders.sort(function(a, b) { return new Date(b.createdAt||0) - new Date(a.createdAt||0); });
-          STATE.orders = orders;
-          if (!STATE.name && orders.length && orders[0].customer) STATE.name = orders[0].customer.name || '';
-        }
-        showDashboard();
-      })
+      .then(showDashboard)
       .catch(function() { showDashboard(); });
   } else {
     // Not logged in — show auth
@@ -641,11 +640,11 @@ function saveOrdersPhone() {
   if (phone.length !== 10) { err.textContent = 'Please enter a valid 10-digit mobile number.'; err.style.display = 'block'; return; }
   var btn = document.getElementById('oc-phone-btn');
   btn.disabled = true; btn.textContent = 'Saving...';
-  db.collection('customers').doc(STATE.uid).set({ phone: phone, email: STATE.email, updatedAt: new Date().toISOString() }, { merge: true })
+  apiAuth('/api/orders?profile=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone }) })
     .then(function() { window.location.reload(); })
-    .catch(function() {
+    .catch(function(e) {
       btn.disabled = false; btn.textContent = 'Show My Orders';
-      err.textContent = 'Could not save your number. Please try again.'; err.style.display = 'block';
+      err.textContent = (e && e.message) || 'Could not save your number. Please try again.'; err.style.display = 'block';
     });
 }
 
@@ -823,7 +822,7 @@ function saveProfile() {
   var msg = document.getElementById('pf-save-msg');
   btn.disabled = true; btn.textContent = 'Saving...';
   var profileData = { name: nameVal, phone: phoneVal, email: STATE.email, address: addrVal, city: cityVal, pincode: pinVal, state: stateVal, updatedAt: new Date().toISOString() };
-  db.collection('customers').doc(STATE.uid).set(profileData, { merge: true })
+  apiAuth('/api/orders?profile=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profileData) })
     .then(function() {
       STATE.profileName    = nameVal;
       STATE.profileAddress = { address: addrVal, city: cityVal, pincode: pinVal, state: stateVal };
@@ -834,9 +833,9 @@ function saveProfile() {
       var first = nameVal ? nameVal.split(' ')[0] : null;
       if (first) document.getElementById('dash-greet').textContent = 'Hello, ' + first + '!';
     })
-    .catch(function() {
+    .catch(function(e) {
       btn.disabled = false; btn.textContent = 'Save Profile';
-      alert('Could not save. Please try again.');
+      alert((e && e.message) || 'Could not save. Please try again.');
     });
 }
 
@@ -922,19 +921,9 @@ function submitRequest(type, docId, label) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId: label, phone: STATE.phone })
     }).catch(function() {});
-    // Update Firebase order status
-    db.collection('orders').doc(docId).update({
-      status: 'cancelled',
-      cancelledAt: new Date().toISOString(),
-      cancelReason: reason
-    }).catch(function() {});
-    // Log to requests
-    db.collection('requests').add({
-      type: 'cancel', orderId: label, docId: docId,
-      phone: STATE.phone, email: STATE.email, name: STATE.name,
-      reason: reason, comment: comment,
-      createdAt: new Date().toISOString(), status: 'pending'
-    }).catch(function() {});
+    // Log the request for the team
+    apiAuth('/api/orders?request=1', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'cancel', orderId: label, reason: reason, comment: comment }) }).catch(function() {});
     // Update local state immediately
     STATE.orders.forEach(function(o) { if (o._docId === docId) o.status = 'cancelled'; });
     document.getElementById('modal-inner').innerHTML =
@@ -947,11 +936,8 @@ function submitRequest(type, docId, label) {
     return;
   }
 
-  db.collection('requests').add({
-    type: reqType, orderId: label, docId: docId,
-    phone: STATE.phone, email: STATE.email, name: STATE.name,
-    reason: reason, comment: comment,
-    createdAt: new Date().toISOString(), status: 'pending'
+  apiAuth('/api/orders?request=1', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: reqType, orderId: label, reason: reason, comment: comment })
   }).then(function() {
     var typeLabel = reqType === 'replace' ? 'replacement' : 'return';
     document.getElementById('modal-inner').innerHTML =
