@@ -1145,21 +1145,21 @@ async function loadAdminReviews() {
   try {
     const r = await fetch('/api/reviews?all=1', { headers: { 'x-admin-key': ADMIN_KEY } });
     const data = await r.json();
-    if (!r.ok) { list.innerHTML = '<p style="color:#c00">API error: ' + (data.error || r.status) + '</p>'; return; }
+    if (!r.ok) { list.innerHTML = '<p style="color:#c00">API error: ' + esc(data.error || r.status) + '</p>'; return; }
     const reviews = data.reviews || [];
     if (!reviews.length) { list.innerHTML = '<p style="color:#aaa;padding:20px 0">No reviews yet.</p>'; return; }
-    const stars = n => '★'.repeat(n) + '☆'.repeat(5-n);
+    const stars = v => { const n = Math.min(5, Math.max(0, Math.round(Number(v) || 0))); return '★'.repeat(n) + '☆'.repeat(5-n); };
     const fmt = d => new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
     const statusColor = { pending:'#e67e22', approved:'#27ae60', rejected:'#c0392b' };
     list.innerHTML = reviews.map(rv => `<div style="border:1px solid #e8e8e8;border-radius:8px;padding:14px 16px;margin-bottom:12px;background:#fafafa">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <div>
-          <div style="font-size:13px;font-weight:700">${rv.name} &nbsp;<span style="color:#f5a623">${stars(rv.rating)}</span></div>
-          <div style="font-size:11px;color:#aaa;margin-bottom:6px">${rv.product_handle} · ${fmt(rv.created_at)}</div>
-          <div style="font-size:13px;color:#444">${rv.body}</div>
+          <div style="font-size:13px;font-weight:700">${esc(rv.name)} &nbsp;<span style="color:#f5a623">${stars(rv.rating)}</span></div>
+          <div style="font-size:11px;color:#aaa;margin-bottom:6px">${esc(rv.product_handle)} · ${fmt(rv.created_at)}</div>
+          <div style="font-size:13px;color:#444">${esc(rv.body)}</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">
-          <span style="font-size:11px;font-weight:700;color:${statusColor[rv.status]||'#aaa'};text-transform:uppercase">${rv.status}</span>
+          <span style="font-size:11px;font-weight:700;color:${statusColor[rv.status]||'#aaa'};text-transform:uppercase">${esc(rv.status)}</span>
           ${rv.status !== 'approved' ? `<button onclick="reviewAction(${rv.id},'approve')" style="font-size:11px;padding:4px 10px;background:#27ae60;color:#fff;border:none;border-radius:4px;cursor:pointer">Approve</button>` : ''}
           ${rv.status !== 'rejected' ? `<button onclick="reviewAction(${rv.id},'reject')" style="font-size:11px;padding:4px 10px;background:#e0e0e0;color:#333;border:none;border-radius:4px;cursor:pointer">Reject</button>` : ''}
           <button onclick="reviewAction(${rv.id},'delete')" style="font-size:11px;padding:4px 10px;background:#fde8e8;color:#c0392b;border:none;border-radius:4px;cursor:pointer">Delete</button>
@@ -1248,7 +1248,7 @@ async function loadLeads(filter) {
   try {
     const r = await fetch('/api/analytics?type=abandoned_contacts&_=' + Date.now(), { headers: { 'x-admin-key': ADMIN_KEY }, cache: 'no-store' });
     const data = await r.json();
-    if (!r.ok) { list.innerHTML = '<p style="color:#c00">API error: ' + (data.error || r.status) + '</p>'; return; }
+    if (!r.ok) { list.innerHTML = '<p style="color:#c00">API error: ' + esc(data.error || r.status) + '</p>'; return; }
     const contacts = data.contacts || [];
     let rows = contacts;
     if (filter === 'abandoned') rows = rows.filter(c => !c.purchased);
@@ -1270,12 +1270,12 @@ async function loadLeads(filter) {
         const statusBadge = c.purchased
           ? '<span style="background:#e8f5e9;color:#2d7a3e;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:700">Purchased</span>'
           : '<span style="background:#fde8e8;color:#c0392b;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:700">Abandoned</span>';
-        const waLink = c.phone ? `https://wa.me/91${c.phone.replace(/\D/g,'')}?text=${encodeURIComponent('Hi ' + (c.name||'') + ', we noticed your RAVYNN order was not completed. Please let us know if you need any help.')}` : '';
+        const waLink = c.phone ? `https://wa.me/91${digits(c.phone)}?text=${encodeURIComponent('Hi ' + (c.name||'') + ', we noticed your RAVYNN order was not completed. Please let us know if you need any help.')}` : '';
         const products = (c.products||'').replace(/^RAVYNN\s+/g,'').slice(0,60);
         return `<tr style="border-top:1px solid #f0f0f0;${!c.purchased?'background:#fffbf8':''}">
-          <td style="padding:10px 12px;font-weight:600">${c.name||'-'}</td>
-          <td style="padding:10px 12px"><a href="tel:${c.phone}" style="color:#000;text-decoration:none;font-weight:600">${c.phone||'-'}</a></td>
-          <td style="padding:10px 12px;color:#555;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${c.products||''}">${products||'-'}</td>
+          <td style="padding:10px 12px;font-weight:600">${esc(c.name||'-')}</td>
+          <td style="padding:10px 12px"><a href="tel:${digits(c.phone)}" style="color:#000;text-decoration:none;font-weight:600">${esc(c.phone||'-')}</a></td>
+          <td style="padding:10px 12px;color:#555;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.products)}">${esc(products||'-')}</td>
           <td style="padding:10px 12px;text-align:right;font-weight:700;color:${!c.purchased?'#c0392b':'#2d7a3e'}">₹${fmt2(c.cart_value)}</td>
           <td style="padding:10px 12px;text-align:center">${statusBadge}</td>
           <td style="padding:10px 12px;text-align:right;color:#aaa;font-size:11px;white-space:nowrap">${c.contact_time ? fmt(c.contact_time) : '-'}</td>
@@ -1288,7 +1288,7 @@ async function loadLeads(filter) {
         </tr>`;
       }).join('')}</tbody>
     </table></div>`;
-  } catch(e) { list.innerHTML = '<p style="color:#c00">Error: ' + e.message + '</p>'; }
+  } catch(e) { list.innerHTML = '<p style="color:#c00">Error: ' + esc(e.message) + '</p>'; }
 }
 </script>
 
@@ -1450,19 +1450,19 @@ function renderOrderRows(orders) {
     const prodTitle = firstItem ? (firstItem.title||'').replace(/^RAVYNN\s+/i,'').slice(0,38) : '-';
     const moreItems = itemCount > 1 ? ` <span style="color:#aaa">+${itemCount-1}</span>` : '';
     const prodLink = prodHandle
-      ? `<a href="/product.html?p=${prodHandle}" target="_blank" onclick="event.stopPropagation()" style="color:#000;text-decoration:none;font-weight:600;font-size:12px">${prodTitle}${moreItems}</a>`
-      : `<span style="font-weight:600;font-size:12px">${prodTitle}${moreItems}</span>`;
+      ? `<a href="/product.html?p=${esc(encodeURIComponent(prodHandle))}" target="_blank" onclick="event.stopPropagation()" style="color:#000;text-decoration:none;font-weight:600;font-size:12px">${esc(prodTitle)}${moreItems}</a>`
+      : `<span style="font-weight:600;font-size:12px">${esc(prodTitle)}${moreItems}</span>`;
     const imgEl = prodImg
-      ? `<img src="${prodImg}" style="width:38px;height:38px;object-fit:cover;border-radius:4px;border:1px solid #e8e8e8;flex-shrink:0" loading="lazy">`
+      ? `<img src="${esc(prodImg)}" style="width:38px;height:38px;object-fit:cover;border-radius:4px;border:1px solid #e8e8e8;flex-shrink:0" loading="lazy">`
       : `<div style="width:38px;height:38px;background:#f5f5f5;border-radius:4px;flex-shrink:0"></div>`;
-    return `<tr onclick="openDrawer('${o.id}')">
-      <td><strong>#${o.id}</strong><br><span style="color:#aaa;font-size:11px">${itemCount} item${itemCount!==1?'s':''}</span></td>
-      <td><div style="display:flex;align-items:center;gap:9px">${imgEl}<div>${prodLink}<br><span style="color:#888;font-size:11px">${o.customer_name||'-'}</span></div></div></td>
+    return `<tr onclick="openDrawer(${jsArg(o.id)})">
+      <td><strong>#${esc(o.id)}</strong><br><span style="color:#aaa;font-size:11px">${itemCount} item${itemCount!==1?'s':''}</span></td>
+      <td><div style="display:flex;align-items:center;gap:9px">${imgEl}<div>${prodLink}<br><span style="color:#888;font-size:11px">${esc(o.customer_name||'-')}</span></div></div></td>
       <td><strong>${sizeSummary(o.items)}</strong></td>
       <td><strong>\u20B9${fmt2(o.amount)}</strong></td>
       <td style="text-transform:capitalize">${payVia(o)}</td>
-      <td><span class="adm-badge ${payBadge}">${o.payment_status||'pending'}</span></td>
-      <td><span class="adm-badge ${fulfillBadge}">${fulfill}</span>${o.delhivery_status === 'cancelled' && o.payment_status !== 'cancelled' ? '<br><span class="adm-badge badge-failed" style="margin-top:4px">shipment cancelled</span>' : ''}</td>
+      <td><span class="adm-badge ${payBadge}">${esc(o.payment_status||'pending')}</span></td>
+      <td><span class="adm-badge ${fulfillBadge}">${esc(fulfill)}</span>${o.delhivery_status === 'cancelled' && o.payment_status !== 'cancelled' ? '<br><span class="adm-badge badge-failed" style="margin-top:4px">shipment cancelled</span>' : ''}</td>
       <td style="color:#888;font-size:12px">${date}</td>
     </tr>`;
   }).join('');
@@ -1508,7 +1508,7 @@ function openDrawer(orderId) {
   const o = allOrders.find(x => String(x.id) === String(orderId));
   if (!o) return;
   const items = Array.isArray(o.items) ? o.items.map(i =>
-    `<div class="adm-detail-row"><span>${i.title || i.id || '-'}${i.size ? ' / ' + i.size : ''} x ${i.qty||1}</span><span>\u20B9${Number(i.price||0)*Number(i.qty||1)}</span></div>`
+    `<div class="adm-detail-row"><span>${esc(i.title || i.id || '-')}${i.size ? ' / ' + esc(i.size) : ''} x ${esc(i.qty||1)}</span><span>\u20B9${Number(i.price||0)*Number(i.qty||1)}</span></div>`
   ).join('') : '';
   const date = o.created_at ? new Date(o.created_at).toLocaleString('en-IN') : '-';
   const paidAt = o.paid_at ? new Date(o.paid_at).toLocaleString('en-IN') : '-';
@@ -1523,15 +1523,15 @@ function openDrawer(orderId) {
   document.getElementById('drawer-content').innerHTML = `
     <div class="adm-drawer-card">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
-        <span class="adm-badge ${payBadgeClass}" style="font-size:12px;padding:4px 12px">${o.payment_status||'pending'}</span>
-        <span class="adm-badge ${fulfillBadge}" style="font-size:12px;padding:4px 12px">${fulfill}</span>
+        <span class="adm-badge ${payBadgeClass}" style="font-size:12px;padding:4px 12px">${esc(o.payment_status||'pending')}</span>
+        <span class="adm-badge ${fulfillBadge}" style="font-size:12px;padding:4px 12px">${esc(fulfill)}</span>
         <span style="margin-left:auto;font-size:18px;font-weight:800">\u20B9${fmt2(o.amount)}</span>
       </div>
-      <div class="adm-detail-row"><span class="adm-detail-label">Customer</span><span style="font-weight:600">${o.customer_name||'-'}</span></div>
-      <div class="adm-detail-row"><span class="adm-detail-label">Phone</span><span>${o.customer_phone||'-'}</span></div>
+      <div class="adm-detail-row"><span class="adm-detail-label">Customer</span><span style="font-weight:600">${esc(o.customer_name||'-')}</span></div>
+      <div class="adm-detail-row"><span class="adm-detail-label">Phone</span><span>${esc(o.customer_phone||'-')}</span></div>
       <div class="adm-detail-row"><span class="adm-detail-label">Payment via</span><span>${payVia(o)}</span></div>
-      <div class="adm-detail-row"><span class="adm-detail-label">Notes</span><span style="font-size:12px;color:#6b7280">${o.notes||'-'}</span></div>
-      ${o.phonepe_txn_id ? `<div class="adm-detail-row"><span class="adm-detail-label">TxnID</span><span style="font-size:11px;word-break:break-all;color:#6b7280">${o.phonepe_txn_id}</span></div>` : ''}
+      <div class="adm-detail-row"><span class="adm-detail-label">Notes</span><span style="font-size:12px;color:#6b7280">${esc(o.notes||'-')}</span></div>
+      ${o.phonepe_txn_id ? `<div class="adm-detail-row"><span class="adm-detail-label">TxnID</span><span style="font-size:11px;word-break:break-all;color:#6b7280">${esc(o.phonepe_txn_id)}</span></div>` : ''}
       <div class="adm-detail-row"><span class="adm-detail-label">Created</span><span style="color:#6b7280;font-size:12px">${date}</span></div>
       ${o.paid_at ? `<div class="adm-detail-row"><span class="adm-detail-label">Paid at</span><span style="color:#6b7280;font-size:12px">${paidAt}</span></div>` : ''}
     </div>
@@ -1540,10 +1540,10 @@ function openDrawer(orderId) {
     <div class="adm-drawer-card">
       <div class="adm-drawer-card-title">Delivery Address</div>
       <div style="font-size:13px;line-height:1.8;color:#374151">
-        <strong>${o.address.name || o.customer_name || ''}</strong><br>
-        ${o.address.address || ''}<br>
-        ${o.address.city || ''}${o.address.pincode ? ' &ndash; ' + o.address.pincode : ''}<br>
-        ${o.address.state || ''}
+        <strong>${esc(o.address.name || o.customer_name)}</strong><br>
+        ${esc(o.address.address)}<br>
+        ${esc(o.address.city)}${o.address.pincode ? ' &ndash; ' + esc(o.address.pincode) : ''}<br>
+        ${esc(o.address.state)}
       </div>
     </div>` : ''}
 
@@ -1554,35 +1554,35 @@ function openDrawer(orderId) {
 
     ${o.payment_status !== 'paid' ? `
     <div class="adm-drawer-card">
-      <div class="fulfill-row"><button class="fulfill-btn" onclick="markPaid('${o.id}')" style="background:#15803d;border-radius:7px">&#10003; Mark as Paid</button></div>
+      <div class="fulfill-row"><button class="fulfill-btn" onclick="markPaid(${jsArg(o.id)})" style="background:#15803d;border-radius:7px">&#10003; Mark as Paid</button></div>
     </div>` : ''}
 
     <div class="adm-drawer-card">
       <div class="adm-drawer-card-title">Fulfillment</div>
-      ${o.tracking_number ? `<div style="font-size:12px;color:#1d4ed8;margin-bottom:10px;font-weight:600">Tracking: ${o.tracking_number}</div>` : ''}
+      ${o.tracking_number ? `<div style="font-size:12px;color:#1d4ed8;margin-bottom:10px;font-weight:600">Tracking: ${esc(o.tracking_number)}</div>` : ''}
       <div class="fulfill-row">
-        <input type="text" class="fulfill-input" id="drawer-tracking" placeholder="Tracking number (optional)" value="${o.tracking_number||''}" style="border-radius:7px">
-        <button class="fulfill-btn ${fulfill==='shipped'?'shipped':''}" onclick="markShipped('${o.id}')" style="border-radius:7px">
+        <input type="text" class="fulfill-input" id="drawer-tracking" placeholder="Tracking number (optional)" value="${esc(o.tracking_number)}" style="border-radius:7px">
+        <button class="fulfill-btn ${fulfill==='shipped'?'shipped':''}" onclick="markShipped(${jsArg(o.id)})" style="border-radius:7px">
           ${fulfill === 'shipped' ? '&#10003; Shipped' : 'Mark Shipped'}
         </button>
-        ${fulfill === 'shipped' ? `<button class="fulfill-btn" onclick="markUnfulfilled('${o.id}')" style="background:#6b7280;border-radius:7px">Unfulfilled</button>` : ''}
+        ${fulfill === 'shipped' ? `<button class="fulfill-btn" onclick="markUnfulfilled(${jsArg(o.id)})" style="background:#6b7280;border-radius:7px">Unfulfilled</button>` : ''}
       </div>
     </div>
 
     <div class="adm-drawer-card">
       <div class="adm-drawer-card-title">Delhivery</div>
-      ${o.awb_number ? `<div style="font-size:12px;color:#1d4ed8;margin-bottom:10px;font-weight:600">AWB: ${o.awb_number}</div>` : ''}
-      ${o.delhivery_status ? `<div style="margin-bottom:10px"><span class="adm-badge" style="background:${o.delhivery_status==='delivered'?'#15803d':o.delhivery_status==='cancelled'?'#dc2626':o.delhivery_status==='booked'?'#1d4ed8':'#ea580c'};color:#fff">${o.delhivery_status}</span></div>` : ''}
+      ${o.awb_number ? `<div style="font-size:12px;color:#1d4ed8;margin-bottom:10px;font-weight:600">AWB: ${esc(o.awb_number)}</div>` : ''}
+      ${o.delhivery_status ? `<div style="margin-bottom:10px"><span class="adm-badge" style="background:${o.delhivery_status==='delivered'?'#15803d':o.delhivery_status==='cancelled'?'#dc2626':o.delhivery_status==='booked'?'#1d4ed8':'#ea580c'};color:#fff">${esc(o.delhivery_status)}</span></div>` : ''}
       <div class="fulfill-row" style="flex-wrap:wrap;gap:8px">
         ${o.awb_number ? `
-          <button class="fulfill-btn" onclick="trackDlv('${o.id}','${o.awb_number}')" style="background:#1d4ed8;border-radius:7px">Track</button>
-          <button class="fulfill-btn" onclick="cancelDlv('${o.id}','${o.awb_number}')" style="background:#dc2626;border-radius:7px">Cancel</button>
-        ` : `<button class="fulfill-btn" onclick="bookDlv('${o.id}')" style="background:#ea580c;border-radius:7px">Book on Delhivery</button>`}
+          <button class="fulfill-btn" onclick="trackDlv(${jsArg(o.id)},${jsArg(o.awb_number)})" style="background:#1d4ed8;border-radius:7px">Track</button>
+          <button class="fulfill-btn" onclick="cancelDlv(${jsArg(o.id)},${jsArg(o.awb_number)})" style="background:#dc2626;border-radius:7px">Cancel</button>
+        ` : `<button class="fulfill-btn" onclick="bookDlv(${jsArg(o.id)})" style="background:#ea580c;border-radius:7px">Book on Delhivery</button>`}
       </div>
     </div>
 
     ${o.customer_phone ? `
-    <a href="https://wa.me/91${o.customer_phone}?text=Hi%20${encodeURIComponent(o.customer_name||'')}%2C%20your%20RAVYNN%20order%20%23${o.id}%20is%20confirmed!" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;margin-bottom:4px">
+    <a href="https://wa.me/91${digits(o.customer_phone)}?text=Hi%20${esc(encodeURIComponent(o.customer_name||''))}%2C%20your%20RAVYNN%20order%20%23${esc(encodeURIComponent(o.id))}%20is%20confirmed!" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;margin-bottom:4px">
       <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.553 4.116 1.524 5.843L.057 23.25l5.538-1.451A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.891 0-3.656-.497-5.187-1.363l-.371-.22-3.288.862.877-3.205-.24-.391A9.944 9.944 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
       WhatsApp Customer
     </a>` : ''}
@@ -1799,13 +1799,13 @@ async function renderCustomers() {
   document.getElementById('customers-tbody').innerHTML = customers.map(c => {
     const regDate = c.registeredDate ? c.registeredDate.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '<span style="color:#ccc">\u2014</span>';
     const lastDate = c.lastDate ? c.lastDate.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '<span style="color:#ccc">\u2014</span>';
-    const wa = c.phone ? `<a href="https://wa.me/91${c.phone}" target="_blank" style="color:#25D366;font-weight:700;text-decoration:none;font-size:12px">WhatsApp</a>` : '';
+    const wa = c.phone ? `<a href="https://wa.me/91${digits(c.phone)}" target="_blank" style="color:#25D366;font-weight:700;text-decoration:none;font-size:12px">WhatsApp</a>` : '';
     const badge = c.email ? '' : '';
     return `<tr>
-      <td><strong>${c.name||'-'}</strong></td>
-      <td>${c.phone||'-'}</td>
-      <td style="font-size:11px;color:#555">${c.email||'<span style="color:#ccc">\u2014</span>'}</td>
-      <td>${c.orders}</td>
+      <td><strong>${esc(c.name||'-')}</strong></td>
+      <td>${esc(c.phone||'-')}</td>
+      <td style="font-size:11px;color:#555">${c.email ? esc(c.email) : '<span style="color:#ccc">\u2014</span>'}</td>
+      <td>${esc(c.orders)}</td>
       <td><strong>\u20B9${fmt2(c.total)}</strong></td>
       <td style="color:#888;font-size:12px">${regDate}</td>
       <td style="color:#888;font-size:12px">${lastDate}</td>
@@ -1875,6 +1875,12 @@ async function anaPFetch(type) {
   return r.json();
 }
 
+// Text from customers and visitors must never be read as HTML
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch])); }
+// A value passed to a function from an onclick="..." attribute
+function jsArg(v) { return esc(JSON.stringify(String(v == null ? '' : v))); }
+function digits(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
+
 function fmt2(n) { var x=Math.round(Number(n||0)); if(isNaN(x))return '0'; var s=String(Math.abs(x)); if(s.length<=3)return (x<0?'-':'')+s; var l=s.slice(-3),r=s.slice(0,-3); return (x<0?'-':'')+r.replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+l; }
 
 async function loadTrafficAnalytics() {
@@ -1904,7 +1910,7 @@ async function loadTrafficAnalytics() {
     const maxSrc = srcList[0]?.visitors || 1;
     srcEl.innerHTML = srcList.length
       ? srcList.map(s => `<div class="ana-source-row">
-          <span style="font-size:12px;min-width:70px">${s.source}</span>
+          <span style="font-size:12px;min-width:70px">${esc(s.source)}</span>
           <div class="ana-src-bar"><div class="ana-src-fill" style="width:${Math.round(s.visitors/maxSrc*100)}%"></div></div>
           <span style="font-size:12px;font-weight:700;min-width:28px;text-align:right">${fmt2(s.visitors)}</span>
         </div>`).join('')
@@ -1947,7 +1953,7 @@ async function loadTrafficAnalytics() {
     const maxPg = pgList[0]?.views || 1;
     pgEl.innerHTML = pgList.length
       ? pgList.map(p => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-          <span style="font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.page||'/'}</span>
+          <span style="font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.page||'/')}</span>
           <div style="width:80px;height:6px;background:#f5f5f5;border-radius:3px;overflow:hidden;flex-shrink:0"><div style="height:100%;background:#000;border-radius:3px;width:${Math.round(Number(p.views)/maxPg*100)}%"></div></div>
           <span style="font-size:12px;font-weight:700;min-width:30px;text-align:right">${fmt2(p.views)}</span>
         </div>`).join('')
@@ -1958,7 +1964,7 @@ async function loadTrafficAnalytics() {
     const atcList = atc.atc || [];
     atcEl.innerHTML = atcList.length
       ? atcList.map(a => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f5f5f5;font-size:12px">
-          <span style="font-weight:600">${(a.product_name||'Unknown').replace(/^RAVYNN\s+/,'').slice(0,42)}</span>
+          <span style="font-weight:600">${esc((a.product_name||'Unknown').replace(/^RAVYNN\s+/,'').slice(0,42))}</span>
           <span style="color:#888">${fmt2(a.count)}x</span>
         </div>`).join('')
       : '<p style="color:#aaa;font-size:13px">No data yet</p>';
@@ -1969,7 +1975,7 @@ async function loadTrafficAnalytics() {
     camEl.innerHTML = camList.length
       ? `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="width:100%;min-width:380px;border-collapse:collapse;font-size:12px">
           <tr style="background:#f5f5f5"><th style="padding:8px 10px;text-align:left;font-weight:700">Campaign</th><th style="padding:8px 10px;text-align:left">Source</th><th style="padding:8px 10px;text-align:right">Visitors</th><th style="padding:8px 10px;text-align:right">Conversions</th></tr>
-          ${camList.map(c=>`<tr style="border-top:1px solid #f0f0f0"><td style="padding:8px 10px;font-weight:600">${c.utm_campaign||'-'}</td><td style="padding:8px 10px;color:#888">${c.utm_source||'-'}</td><td style="padding:8px 10px;text-align:right">${fmt2(c.visitors)}</td><td style="padding:8px 10px;text-align:right;color:#2d7a3e;font-weight:700">${fmt2(c.conversions)}</td></tr>`).join('')}
+          ${camList.map(c=>`<tr style="border-top:1px solid #f0f0f0"><td style="padding:8px 10px;font-weight:600">${esc(c.utm_campaign||'-')}</td><td style="padding:8px 10px;color:#888">${esc(c.utm_source||'-')}</td><td style="padding:8px 10px;text-align:right">${fmt2(c.visitors)}</td><td style="padding:8px 10px;text-align:right;color:#2d7a3e;font-weight:700">${fmt2(c.conversions)}</td></tr>`).join('')}
         </table></div>`
       : '<p style="color:#aaa;font-size:13px">No UTM campaigns tracked yet. Add ?utm_source=instagram&utm_campaign=post1 to your links.</p>';
 
@@ -1986,9 +1992,9 @@ async function loadTrafficAnalytics() {
             const d=new Date(r.last_seen);
             const when=d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
             return `<tr style="border-top:1px solid #f9e9e9">
-              <td style="padding:7px 10px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.products||''}">${(r.products||'Unknown').replace(/^RAVYNN\s+/g,'').slice(0,40)}</td>
+              <td style="padding:7px 10px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.products)}">${esc((r.products||'Unknown').replace(/^RAVYNN\s+/g,'').slice(0,40))}</td>
               <td style="padding:7px 10px;text-align:right;font-weight:700;color:#c0392b;white-space:nowrap">₹${fmt2(r.cart_value)}</td>
-              <td style="padding:7px 10px;text-align:center;color:#888;white-space:nowrap">${r.device_type}</td>
+              <td style="padding:7px 10px;text-align:center;color:#888;white-space:nowrap">${esc(r.device_type)}</td>
               <td style="padding:7px 10px;text-align:right;color:#aaa;font-size:11px;white-space:nowrap">${when}</td>
             </tr>`;
           }).join('')}
@@ -1998,15 +2004,15 @@ async function loadTrafficAnalytics() {
     // Event stream
     const evEl = document.getElementById('ana-events-list');
     const evList = events.events || [];
-    const evBadge = t => `<span class="ana-event-type ev-${t}">${t.replace('_',' ')}</span>`;
+    const evBadge = t => `<span class="ana-event-type ev-${esc(t)}">${esc(String(t).replace('_',' '))}</span>`;
     evEl.innerHTML = evList.length
       ? evList.map(e => {
           const time = new Date(e.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
           const date = new Date(e.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
           return `<div class="ana-event-row">
             ${evBadge(e.event_type)}
-            <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.product_name ? e.product_name.replace(/^RAVYNN\s+/,'').slice(0,36) : (e.page||'')}</span>
-            <span style="color:#aaa;flex-shrink:0">${e.device_type||''}</span>
+            <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.product_name ? e.product_name.replace(/^RAVYNN\s+/,'').slice(0,36) : e.page)}</span>
+            <span style="color:#aaa;flex-shrink:0">${esc(e.device_type)}</span>
             <span style="color:#bbb;font-size:11px;flex-shrink:0;margin-left:8px">${date} ${time}</span>
           </div>`;
         }).join('')
@@ -2148,7 +2154,7 @@ function renderTopProducts() {
     ? sorted.map(([name, qty]) => `
       <div style="margin-bottom:10px">
         <div style="display:flex;justify-content:space-between;margin-bottom:3px">
-          <span style="font-size:12px;font-weight:600">${name.replace(/^RAVYNN\s+/,'').slice(0,40)}</span>
+          <span style="font-size:12px;font-weight:600">${esc(name.replace(/^RAVYNN\s+/,'').slice(0,40))}</span>
           <span style="font-size:12px;color:#888">${qty} sold</span>
         </div>
         <div style="background:#f0f0f0;border-radius:3px;height:6px">
