@@ -19,8 +19,10 @@
     '.holiday-line{font-size:14px;margin:0 0 24px;opacity:.85}' +
     '.holiday-line strong{color:#e3c97a;letter-spacing:1px}' +
     '.holiday-frame{position:absolute;inset:18px;border:1px solid rgba(201,168,76,.35);z-index:1;pointer-events:none}' +
-    '.holiday-logo{position:relative;display:inline-block}' +
-    '.holiday-cap{position:absolute;top:-4px;left:-9px;width:24px;height:auto;transform:rotate(-18deg);pointer-events:none}' +
+    '.holiday-logo{position:relative;display:inline-block;line-height:0}' +
+    '.holiday-logo img{display:block}' +
+    // sits like a hat on the "R" of the wordmark; percentages keep it there at any logo size
+    '.holiday-cap{position:absolute;left:0;top:43%;width:22%;height:auto;transform:rotate(-10deg);transform-origin:55% 85%;pointer-events:none}' +
     '.holiday-snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:90}';
   document.head.appendChild(css);
 
@@ -65,10 +67,10 @@
     logo.insertBefore(wrap, logo.firstElementChild);
     wrap.appendChild(wrap.nextElementSibling);
     wrap.insertAdjacentHTML('beforeend',
-      '<svg class="holiday-cap" viewBox="0 0 40 32" aria-hidden="true">' +
-      '<path d="M5 24C7 11 16 3 25 4c7 1 10 7 10 13l-4 1c-1-4-3-6-5-6 2 4 4 8 4 12z" fill="#c8102e"/>' +
-      '<rect x="3" y="22" width="30" height="7" rx="3.5" fill="#fff" stroke="#ddd" stroke-width=".8"/>' +
-      '<circle cx="35" cy="19" r="4" fill="#fff" stroke="#ddd" stroke-width=".8"/></svg>');
+      '<svg class="holiday-cap" viewBox="0 0 48 38" aria-hidden="true">' +
+      '<path d="M41 29C40 15 33 4 22 4 12 4 5 11 5 23h5c1-5 3-8 7-9-2 5-3 10-4 15z" fill="#c8102e"/>' +
+      '<path d="M11 27q16-5 32 0v7q-16-5-32 0z" fill="#fff" stroke="#b9bec6" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<circle cx="7.5" cy="24" r="5" fill="#fff" stroke="#b9bec6" stroke-width="1.6"/></svg>');
   }
 
   // Light snowfall, home page only, skipped for visitors who turn animations off
