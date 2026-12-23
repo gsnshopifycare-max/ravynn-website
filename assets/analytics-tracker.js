@@ -76,9 +76,6 @@
     track('pageview');
   }
 
-  // Heartbeat every 30s for live visitor count
-  setInterval(function () { track('heartbeat'); }, 30000);
-
   // Expose globally for other scripts
   window.rvTrack = track;
 })();
