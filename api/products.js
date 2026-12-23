@@ -1,5 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 
+let schemaReady = false;
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
@@ -8,9 +10,12 @@ export default async function handler(req, res) {
 
   const sql = neon(process.env.DATABASE_URL);
 
-  try {
-    await sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS stock_total INTEGER`;
-  } catch {}
+  if (!schemaReady) {
+    try {
+      await sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS stock_total INTEGER`;
+      schemaReady = true;
+    } catch {}
+  }
 
   // Public GET \u2014 no auth needed
   if (req.method === 'GET') {

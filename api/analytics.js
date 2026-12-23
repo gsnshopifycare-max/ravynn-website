@@ -1,5 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 
+let schemaReady = false;
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -8,37 +10,40 @@ export default async function handler(req, res) {
 
   const sql = neon(process.env.DATABASE_URL);
 
-  try {
-    await sql`
-      CREATE TABLE IF NOT EXISTS page_events (
+  if (!schemaReady) {
+    try {
+      await sql`
+        CREATE TABLE IF NOT EXISTS page_events (
+          id BIGSERIAL PRIMARY KEY,
+          event_type TEXT NOT NULL,
+          session_id TEXT,
+          page TEXT,
+          referrer TEXT,
+          utm_source TEXT,
+          utm_medium TEXT,
+          utm_campaign TEXT,
+          device_type TEXT,
+          product_id TEXT,
+          product_name TEXT,
+          product_price NUMERIC,
+          quantity INTEGER,
+          order_id TEXT,
+          revenue NUMERIC,
+          created_at TIMESTAMPTZ DEFAULT NOW()
+        )
+      `;
+      await sql`CREATE INDEX IF NOT EXISTS idx_page_events_created ON page_events(created_at DESC)`;
+      await sql`CREATE INDEX IF NOT EXISTS idx_page_events_session ON page_events(session_id)`;
+      await sql`CREATE TABLE IF NOT EXISTS checkout_contacts (
         id BIGSERIAL PRIMARY KEY,
-        event_type TEXT NOT NULL,
-        session_id TEXT,
-        page TEXT,
-        referrer TEXT,
-        utm_source TEXT,
-        utm_medium TEXT,
-        utm_campaign TEXT,
-        device_type TEXT,
-        product_id TEXT,
-        product_name TEXT,
-        product_price NUMERIC,
-        quantity INTEGER,
-        order_id TEXT,
-        revenue NUMERIC,
+        session_id TEXT UNIQUE,
+        name TEXT,
+        phone TEXT,
         created_at TIMESTAMPTZ DEFAULT NOW()
-      )
-    `;
-    await sql`CREATE INDEX IF NOT EXISTS idx_page_events_created ON page_events(created_at DESC)`;
-    await sql`CREATE INDEX IF NOT EXISTS idx_page_events_session ON page_events(session_id)`;
-    await sql`CREATE TABLE IF NOT EXISTS checkout_contacts (
-      id BIGSERIAL PRIMARY KEY,
-      session_id TEXT UNIQUE,
-      name TEXT,
-      phone TEXT,
-      created_at TIMESTAMPTZ DEFAULT NOW()
-    )`;
-  } catch {}
+      )`;
+      schemaReady = true;
+    } catch {}
+  }
 
   // POST: record event (no auth — called from frontend)
   if (req.method === 'POST') {
@@ -82,7 +87,7 @@ export default async function handler(req, res) {
     if (type === 'live') {
       const rows = await sql`
         SELECT COUNT(DISTINCT session_id) AS cnt FROM page_events
-        WHERE created_at > NOW() - INTERVAL '2 minutes' AND session_id IS NOT NULL`;
+        WHERE created_at > NOW() - INTERVAL '5 minutes' AND session_id IS NOT NULL`;
       return res.json({ live: Number(rows[0]?.cnt || 0) });
     }
 
