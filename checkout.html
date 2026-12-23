@@ -469,6 +469,8 @@ let VALID_COUPONS = {
   'DIWALI50':   { pct: 50, label: '50% off' },
   'FLAT50':     { fixed: 50, label: String.fromCharCode(8377) + '50 off' },
 };
+// Holiday sale code, valid till 31 December
+if (Date.now() < Date.parse('2027-01-01T00:00:00+05:30')) VALID_COUPONS['XMAS10'] = { pct: 10, label: '10% off' };
 // Load coupons from admin settings (overrides/extends hardcoded list)
 fetch('/api/admin-settings?key=coupons').then(r => r.json()).then(d => {
   if (!Array.isArray(d.value)) return;
