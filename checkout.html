@@ -827,6 +827,16 @@ function buildWAMsg(payMethod, existingOrderNum) {
 }
 
 //  Order confirmation page 
+// Shown when the order could not be saved, so that it is not lost silently
+function showOrderNotSaved(payMethod) {
+  const box = document.getElementById('step-confirm');
+  box.querySelector('h2').textContent = 'One More Step';
+  box.querySelector('.co-confirm > p').textContent = payMethod === 'cod'
+    ? 'We could not confirm that your order was saved. Please send it to us on WhatsApp so that we can confirm it.'
+    : 'Your payment was received, but we could not confirm that your order was saved. Please do not pay again. Send your order to us on WhatsApp so that we can confirm it.';
+  document.getElementById('btn-wa-confirm').lastChild.textContent = ' Send Order on WhatsApp';
+}
+
 async function showConfirmation(orderNum, payMethod) {
   const waOrderMsg = buildWAMsg(payMethod, orderNum).msg;
   const phone = document.getElementById('inp-phone').value.trim();
@@ -858,7 +868,7 @@ async function showConfirmation(orderNum, payMethod) {
   // Save to Firebase
   const fbId = await saveOrderToFirebase(orderData);
   // Save to Neon DB so admin panel can see it
-  fetch('/api/orders-cod', {
+  const saveRequest = fetch('/api/orders-cod', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -872,7 +882,10 @@ async function showConfirmation(orderNum, payMethod) {
       shipping_method: method,
       payment_method: payMethod
     })
-  }).catch(() => {});
+  });
+  saveRequest
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); })
+    .catch(() => showOrderNotSaved(payMethod));
   const displayId = fbId ? orderNum : orderNum;
 
   document.getElementById('confirm-order-num').textContent = `Order #${displayId}`;
