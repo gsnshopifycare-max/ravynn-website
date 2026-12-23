@@ -1025,7 +1025,7 @@ input:checked+.prod-avail-slider:before{transform:translateX(16px)}
     <div class="prod-field">
       <label>Product Images</label>
       <div class="cloudinary-notice" id="cloudinary-notice">
-        ! GitHub upload not configured - add GITHUB_TOKEN in Vercel env vars to enable image upload.
+        Image upload failed.
       </div>
       <div class="img-preview-row" id="img-preview-row"></div>
       <div class="img-upload-zone" id="img-upload-zone" onclick="document.getElementById('img-file-input').click()">
@@ -1100,15 +1100,11 @@ async function descUploadFile(files) {
   const status = document.getElementById('desc-upload-status');
   status.textContent = 'Uploading...';
   try {
-    const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(file); });
-    const base64 = dataUrl.split(',')[1];
-    const filename = `desc-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
-    const resp = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY }, body: JSON.stringify({ filename, base64 }) });
-    const d = await resp.json();
-    if (!resp.ok) throw new Error(d.error || 'Upload failed');
+    const image = await prepareImage(file);
+    const url = await uploadImage(`desc-${Date.now()}-${image.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`, image.base64);
     const editor = document.getElementById('pm-description-editor');
     editor.focus();
-    document.execCommand('insertHTML', false, `<img src="${d.url}" alt="" style="max-width:100%;border-radius:4px;margin:8px 0">`);
+    document.execCommand('insertHTML', false, `<img src="${url}" alt="" style="max-width:100%;border-radius:4px;margin:8px 0">`);
     status.textContent = '✓';
     setTimeout(() => { status.textContent = ''; }, 2000);
   } catch (e) {
@@ -2500,7 +2496,58 @@ function removeThumb(btn) {
   ta.value = ta.value.split('\n').filter(u => u.trim() !== url).join('\n');
 }
 
+// The server accepts requests up to 4.5 MB, so larger images are resized before upload
+const MAX_UPLOAD_CHARS = 4 * 1024 * 1024;
+
+async function prepareImage(file) {
+  const readAsDataUrl = blob => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result);
+    reader.onerror = () => reject(new Error('Could not read ' + file.name));
+    reader.readAsDataURL(blob);
+  });
+  let dataUrl = await readAsDataUrl(file);
+  let name = file.name;
+  if (dataUrl.split(',')[1].length > MAX_UPLOAD_CHARS) {
+    if (file.type === 'image/gif') throw new Error(file.name + ' is too large. Please use a GIF under 3 MB.');
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error(file.name + ' is too large and could not be resized. Please use a JPG or PNG under 3 MB.'));
+      el.src = dataUrl;
+    });
+    let side = 2400;
+    do {
+      const scale = Math.min(1, side / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      dataUrl = canvas.toDataURL('image/webp', 0.9);
+      if (!dataUrl.startsWith('data:image/webp')) {
+        ctx.globalCompositeOperation = 'destination-over';
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      }
+      side = Math.round(side * 0.75);
+    } while (dataUrl.split(',')[1].length > MAX_UPLOAD_CHARS && side > 500);
+    const ext = dataUrl.startsWith('data:image/webp') ? '.webp' : '.jpg';
+    name = name.replace(/\.[^.]+$/, '') + ext;
+  }
+  return { base64: dataUrl.split(',')[1], name };
+}
+
+async function uploadImage(filename, base64) {
+  const r = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY }, body: JSON.stringify({ filename, base64 }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || (r.status === 413 ? 'The image is too large.' : 'Upload failed (error ' + r.status + ').'));
+  return d.url;
+}
+
 async function handleImageFiles(files) {
+  document.getElementById('cloudinary-notice').style.display = 'none';
   for (const file of Array.from(files)) {
     const row = document.getElementById('img-preview-row');
     const div = document.createElement('div');
@@ -2509,35 +2556,18 @@ async function handleImageFiles(files) {
     row.appendChild(div);
 
     try {
-      // Read file as base64 (strip data: prefix for GitHub API)
-      const dataUrl = await new Promise(res => {
-        const reader = new FileReader();
-        reader.onload = e => res(e.target.result);
-        reader.readAsDataURL(file);
-      });
-      const base64 = dataUrl.split(',')[1];
-      const ext = file.name.split('.').pop() || 'jpg';
-      const filename = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+      const image = await prepareImage(file);
+      const url = await uploadImage(`${Date.now()}-${image.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`, image.base64);
 
-      const r = await fetch('/api/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY },
-        body: JSON.stringify({ filename, base64 })
-      });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || 'Upload failed');
-
-      const url = d.url;
       div.dataset.url = url;
       div.innerHTML = `<img src="${url}"><button class="img-thumb-remove" onclick="removeThumb(this)">x</button>`;
       const ta = document.getElementById('pm-images');
       ta.value = ta.value ? ta.value + '\n' + url : url;
-
-      document.getElementById('cloudinary-notice').style.display = 'none';
     } catch (e) {
-      div.innerHTML = `<div class="img-thumb-loading" style="color:#e53e3e">${e.message}</div>`;
-      document.getElementById('cloudinary-notice').style.display = 'block';
-      setTimeout(() => div.remove(), 3000);
+      div.remove();
+      const notice = document.getElementById('cloudinary-notice');
+      notice.textContent = 'Could not upload ' + file.name + ': ' + e.message;
+      notice.style.display = 'block';
     }
   }
 }
