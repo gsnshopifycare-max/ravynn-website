@@ -10,6 +10,8 @@ export default async function handler(req, res) {
   try {
     const { orderId, amount, customer_name, customer_phone, items, address, coupon, shipping_method, payment_method } = req.body;
     if (!orderId) return res.status(400).json({ error: 'orderId required' });
+    // An order without items must never be saved or sent to the courier
+    if (!Array.isArray(items) || !items.length) return res.status(400).json({ error: 'Order has no items' });
 
     const sql = neon(process.env.DATABASE_URL);
     const paymentStatus = (!payment_method || payment_method === 'cod') ? 'pending' : 'paid';
