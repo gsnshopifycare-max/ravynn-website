@@ -184,6 +184,18 @@ function shirtColour(p) {
   return m ? m[1].toLowerCase() : PHOTO_COLOURS[p.handle] || '';
 }
 
+// One white, one black, one white... whatever is left over follows at the end
+function alternateColours(list) {
+  const white = list.filter(p => shirtColour(p) === 'white');
+  const black = list.filter(p => shirtColour(p) === 'black');
+  const mixed = [];
+  for (let i = 0; i < Math.max(white.length, black.length); i++) {
+    if (white[i]) mixed.push(white[i]);
+    if (black[i]) mixed.push(black[i]);
+  }
+  return mixed.concat(list.filter(p => !shirtColour(p)));
+}
+
 // Themes are worked out from the product name, so new products join on their own
 const THEMES = [
   ['anime', 'Anime', p => /anime|goku|zoro|itachi|naruto/i.test(p.title)],
@@ -311,6 +323,7 @@ class CollectionPage {
   }
   sort(list) {
     const v = this.sortSel?.value || 'featured';
+    if (v === 'featured') return alternateColours(list);
     const a = [...list];
     if (v === 'price-asc') a.sort((x,y) => x.price - y.price);
     else if (v === 'price-desc') a.sort((x,y) => y.price - x.price);
