@@ -169,6 +169,32 @@ class MobileMenu {
 }
 
 /* ============================================================
+   SHIRT COLOUR AND DESIGN THEME
+   ============================================================ */
+// Shirt colour: read from the name, with a list for names that do not mention it
+const PHOTO_COLOURS = {
+  "ravynn-vintage-floral-oversized-t-shirt": 'black',
+  "ravynn-dr-doom-graphic-t-shirt-doomsday-edition-2026": 'black',
+  "god-of-thunder-all-father-edition": 'black',
+  "ravynn-god-emperor-doom-graphic-t-shirt-doomsday-edition-2026": 'white',
+  "ravynn-gt3-rs-blueprint-oversized-tee": 'white'
+};
+function shirtColour(p) {
+  const m = /\b(white|black)\b\s+(t-shirt|tee)/i.exec(p.title) || /\b(white|black)\b/i.exec(p.title);
+  return m ? m[1].toLowerCase() : PHOTO_COLOURS[p.handle] || '';
+}
+
+// Themes are worked out from the product name, so new products join on their own
+const THEMES = [
+  ['anime', 'Anime', p => /anime|goku|zoro|itachi|naruto/i.test(p.title)],
+  ['hero', 'Superheroes', p => /batman|iron man|doom|god of thunder|marvel|spider/i.test(p.title)],
+  ['quote', 'Quotes & Typography', p => /typography|quote|hindi|"[^"]+"/i.test(p.title)],
+  ['gym', 'Gym & Fitness', p => /gym|bodybuilder|powerlifter|dumbbell/i.test(p.title) || !!p.collections?.includes('gym-fitness')],
+  ['spiritual', 'Spiritual', p => /shiva|lord ram|krishna|hanuman/i.test(p.title)],
+  ['logo', 'Minimal Logo', p => /signature logo/i.test(p.title)]
+];
+
+/* ============================================================
    COLLECTION PAGE
    ============================================================ */
 class CollectionPage {
@@ -188,17 +214,28 @@ class CollectionPage {
         titleEl.textContent = colData;
         document.title = `${colData} — RAVYNN`;
       }
+      this.buildFilters();
+      this.updateFilterCounts();
       this.render();
+      // The same filter exists in the sidebar and the mobile drawer; keep them in step
       $$('.filter-option').forEach(btn => {
         btn.addEventListener('click', () => {
           const g = btn.dataset.filterGroup, v = btn.dataset.filterValue;
-          btn.classList.toggle('active');
-          if (!this.activeFilters[g]) this.activeFilters[g] = [];
-          if (btn.classList.contains('active')) { this.activeFilters[g].push(v); }
-          else { this.activeFilters[g] = this.activeFilters[g].filter(x => x !== v); }
+          const on = !btn.classList.contains('active');
+          $$('.filter-option').forEach(b => {
+            if (b.dataset.filterGroup === g && b.dataset.filterValue === v) b.classList.toggle('active', on);
+          });
+          const others = (this.activeFilters[g] || []).filter(x => x !== v);
+          this.activeFilters[g] = on ? others.concat(v) : others;
           this.render();
+          this.showResultsTop();
         });
       });
+      $$('.filter-clear').forEach(b => b.addEventListener('click', () => {
+        this.clearFilters();
+        this.render();
+        this.showResultsTop();
+      }));
       this.sortSel?.addEventListener('change', () => this.render());
       // Collection tab pills (All / New Drops / Graphic / etc.)
       $$('[data-col]').forEach(btn => {
@@ -206,23 +243,69 @@ class CollectionPage {
           $$('[data-col]').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           const col = btn.dataset.col || 'all';
-          this.activeFilters = {};
-          $$('.filter-option').forEach(b => b.classList.remove('active'));
+          this.clearFilters();
           this.products = Products.byCollection(col);
+          this.updateFilterCounts();
           this.render();
         });
       });
     });
   }
+  matches(p, group, v) {
+    if (group === 'type') return p.type === v;
+    if (group === 'colour') return shirtColour(p) === v;
+    if (group === 'size') return !!p.sizes?.includes(v);
+    if (group === 'theme') return !!THEMES.find(t => t[0] === v)?.[2](p);
+    if (group === 'price') {
+      const [mn, mx] = v.split('-').map(Number);
+      return p.price >= mn && (!mx || p.price <= mx);
+    }
+    return true;
+  }
+  // Add the extra filters to the sidebar and to the mobile drawer
+  buildFilters() {
+    const option = (group, value, label) =>
+      `<button class="filter-option" data-filter-group="${group}" data-filter-value="${value}"><span class="filter-check"></span>${label}</button>`;
+    const block = (title, cls, options) =>
+      `<div class="filter-group ${cls}"><h3 class="filter-group-title">${title}</h3>${options.join('')}</div>`;
+    const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'].filter(s => Products.all.some(p => p.sizes?.includes(s)));
+    const extra =
+      block('Colour', 'filter-chips', [option('colour', 'white', 'White'), option('colour', 'black', 'Black')]) +
+      block('Size', 'filter-chips', sizes.map(s => option('size', s, s))) +
+      block('Theme', '', THEMES.map(t => option('theme', t[0], t[1])));
+    $$('.filter-sidebar, .mobile-filter-panel').forEach(panel => {
+      const groups = [...panel.querySelectorAll('.filter-group')];
+      if (!groups.length) return;
+      groups[0].insertAdjacentHTML('afterend', extra);
+      groups[groups.length - 1].insertAdjacentHTML('beforeend', option('price', '1000-', 'Above &#8377;999'));
+      groups[0].insertAdjacentHTML('beforebegin', '<button class="filter-clear" type="button" hidden>Clear all filters</button>');
+    });
+  }
+  // Show how many products each filter has, and hide the empty ones
+  updateFilterCounts() {
+    $$('.filter-option').forEach(btn => {
+      const n = this.products.filter(p => this.matches(p, btn.dataset.filterGroup, btn.dataset.filterValue)).length;
+      let num = btn.querySelector('.filter-num');
+      if (!num) { num = document.createElement('span'); num.className = 'filter-num'; btn.appendChild(num); }
+      num.textContent = n;
+      btn.hidden = !n;
+    });
+    $$('.filter-group').forEach(g => { g.hidden = !g.querySelector('.filter-option:not([hidden])'); });
+  }
+  clearFilters() {
+    this.activeFilters = {};
+    $$('.filter-option').forEach(b => b.classList.remove('active'));
+  }
+  // After filtering from far down the page, bring the first results back into view
+  showResultsTop() {
+    const layout = $('.collection-layout');
+    const top = layout ? layout.getBoundingClientRect().top : 0;
+    if (top < 0) window.scrollTo({ top: window.scrollY + top - 64 });
+  }
   filter(list) {
     let r = [...list];
     for (const [g, vals] of Object.entries(this.activeFilters)) {
-      if (!vals.length) continue;
-      if (g === 'type') r = r.filter(p => vals.includes(p.type));
-      if (g === 'price') r = r.filter(p => vals.some(v => {
-        const [mn, mx] = v.split('-').map(Number);
-        return p.price >= mn && (!mx || p.price <= mx);
-      }));
+      if (vals.length) r = r.filter(p => vals.some(v => this.matches(p, g, v)));
     }
     return r;
   }
@@ -237,6 +320,10 @@ class CollectionPage {
   render() {
     if (!this.grid) return;
     const list = this.sort(this.filter(this.products));
+    const count = $('.collection-count');
+    if (count) count.textContent = `${list.length} product${list.length === 1 ? '' : 's'}`;
+    const filtering = Object.values(this.activeFilters).some(v => v.length);
+    $$('.filter-clear').forEach(b => { b.hidden = !filtering; });
     this.grid.innerHTML = list.length ? list.map(p => Products.card(p)).join('') : '<p style="padding:60px 20px;color:#888;text-align:center">No products found.</p>';
   }
 }
