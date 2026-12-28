@@ -839,7 +839,12 @@ function showOrderNotSaved(payMethod) {
   document.getElementById('btn-wa-confirm').lastChild.textContent = ' Send Order on WhatsApp';
 }
 
+// One checkout places one order, however often the button is pressed
+let orderPlaced = false;
+
 async function showConfirmation(orderNum, payMethod) {
+  if (orderPlaced) return;
+  orderPlaced = true;
   const waOrderMsg = buildWAMsg(payMethod, orderNum).msg;
   const phone = document.getElementById('inp-phone').value.trim();
   const name  = document.getElementById('inp-name').value.trim();
@@ -867,8 +872,8 @@ async function showConfirmation(orderNum, payMethod) {
     paymentMethod: payMethod,
     paymentStatus: payMethod === 'cod' ? 'pending' : 'paid'
   };
-  // Save to Firebase
-  const fbId = await saveOrderToFirebase(orderData);
+  // Save to Firebase (not waited for: a slow reply here used to leave the button clickable)
+  saveOrderToFirebase(orderData);
   // Save to Neon DB so admin panel can see it
   const saveRequest = fetch('/api/orders-cod', {
     method: 'POST',
@@ -888,9 +893,7 @@ async function showConfirmation(orderNum, payMethod) {
   saveRequest
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); })
     .catch(() => showOrderNotSaved(payMethod));
-  const displayId = fbId ? orderNum : orderNum;
-
-  document.getElementById('confirm-order-num').textContent = `Order #${displayId}`;
+  document.getElementById('confirm-order-num').textContent = `Order #${orderNum}`;
   document.getElementById('confirm-details').innerHTML =
     `<strong>Delivering to</strong>${name}, ${addr1}, ${city} \u2013 ${pin}, ${state}<br>
      <strong>Estimated delivery</strong>${eta}<br>
@@ -992,6 +995,7 @@ document.getElementById('btn-to-payment').addEventListener('click', () => {
 });
 
 document.getElementById('btn-place-order').addEventListener('click', async () => {
+  if (orderPlaced) return;
   const payMethod = document.querySelector('input[name="payment"]:checked')?.value || 'cod';
   const { orderNum, msg } = buildWAMsg(payMethod);
 
