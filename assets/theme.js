@@ -169,26 +169,6 @@ class MobileMenu {
 }
 
 /* ============================================================
-   NEW & POPULAR (homepage)
-   ============================================================ */
-class NewPopular {
-  constructor(el) {
-    this.el = el;
-    this.grid = el.querySelector('.product-grid');
-    this.tabs = $$('.new-popular-tab', el);
-    Products.load().then(() => {
-      this.show('all');
-      this.tabs.forEach(tab => tab.addEventListener('click', () => {
-        this.tabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        this.show(tab.dataset.type || 'all');
-      }));
-    });
-  }
-  show(type) { if (this.grid) this.grid.innerHTML = Products.byType(type).slice(0, 10).map(p => Products.card(p)).join(''); }
-}
-
-/* ============================================================
    COLLECTION PAGE
    ============================================================ */
 class CollectionPage {
@@ -473,10 +453,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }));
 
   const tpl = document.body.dataset.template;
-  if (tpl === 'index') {
-    const npEl = $('.new-popular-section');
-    if (npEl) new NewPopular(npEl);
-  } else if (tpl === 'collection') {
+  // The home page fills its own "New and Popular" grid (see index.html)
+  if (tpl === 'collection') {
     new CollectionPage();
   } else if (tpl === 'product') {
     new ProductPage();
