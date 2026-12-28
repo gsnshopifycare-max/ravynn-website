@@ -990,11 +990,60 @@ document.addEventListener('DOMContentLoaded', async () => {
   const grid = document.querySelector('.new-popular-grid');
   const tabs = document.querySelectorAll('.new-popular-tab');
 
+  // Shirt colour: read from the name, with a list for names that do not mention it
+  const PHOTO_COLOURS = {
+    "ravynn-vintage-floral-oversized-t-shirt": 'black',
+    "ravynn-dr-doom-graphic-t-shirt-doomsday-edition-2026": 'black',
+    "god-of-thunder-all-father-edition": 'black',
+    "ravynn-god-emperor-doom-graphic-t-shirt-doomsday-edition-2026": 'white',
+    "ravynn-gt3-rs-blueprint-oversized-tee": 'white'
+  };
+  function shirtColour(p) {
+    const m = /\b(white|black)\b\s+(t-shirt|tee)/i.exec(p.title) || /\b(white|black)\b/i.exec(p.title);
+    return m ? m[1].toLowerCase() : PHOTO_COLOURS[p.handle] || '';
+  }
+
+  // One white, one black, one white... whatever is left over follows at the end
+  function alternateColours(list) {
+    const white = list.filter(p => shirtColour(p) === 'white');
+    const black = list.filter(p => shirtColour(p) === 'black');
+    const mixed = [];
+    for (let i = 0; i < Math.max(white.length, black.length); i++) {
+      if (white[i]) mixed.push(white[i]);
+      if (black[i]) mixed.push(black[i]);
+    }
+    return mixed.concat(list.filter(p => !shirtColour(p)));
+  }
+
+  // "All" keeps adding products while the visitor scrolls; other tabs show 10
+  const BATCH = 10;
+  let pending = [];
+  const sentinel = document.createElement('div');
+  if (grid) grid.after(sentinel);
+  const observer = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting)) addBatch();
+  }, { rootMargin: '600px 0px' });
+
+  function addBatch() {
+    if (!grid || !pending.length) return;
+    grid.insertAdjacentHTML('beforeend', pending.splice(0, BATCH).map(p => productCardHTML(p)).join(''));
+    watch();
+  }
+
+  // Re-observing makes the browser check again if the end is still on screen
+  function watch() {
+    if (!observer) return;
+    observer.unobserve(sentinel);
+    if (pending.length) observer.observe(sentinel);
+  }
+
   function showTab(col) {
-    let list;
-    if (col === 'all') list = Products.all;
-    else list = Products.all.filter(p => p.collections?.includes(col));
-    if (grid) grid.innerHTML = list.slice(0, 10).map(p => productCardHTML(p)).join('');
+    if (!grid) return;
+    if (col === 'all') pending = alternateColours(Products.all);
+    else pending = Products.all.filter(p => p.collections?.includes(col)).slice(0, BATCH);
+    grid.innerHTML = '';
+    if (observer) addBatch();
+    else grid.innerHTML = pending.splice(0).map(p => productCardHTML(p)).join('');
   }
 
   function productCardHTML(p) {
