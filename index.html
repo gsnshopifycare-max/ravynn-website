@@ -990,18 +990,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const grid = document.querySelector('.new-popular-grid');
   const tabs = document.querySelectorAll('.new-popular-tab');
 
-  // One white, one black, one white... whatever is left over follows at the end
-  function alternateColours(list) {
-    const white = list.filter(p => shirtColour(p) === 'white');
-    const black = list.filter(p => shirtColour(p) === 'black');
-    const mixed = [];
-    for (let i = 0; i < Math.max(white.length, black.length); i++) {
-      if (white[i]) mixed.push(white[i]);
-      if (black[i]) mixed.push(black[i]);
-    }
-    return mixed.concat(list.filter(p => !shirtColour(p)));
-  }
-
   // "All" keeps adding products while the visitor scrolls; other tabs show 10
   const BATCH = 10;
   let pending = [];
