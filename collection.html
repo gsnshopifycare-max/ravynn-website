@@ -44,7 +44,11 @@ src="https://www.facebook.com/tr?id=1870549064107037&ev=PageView&noscript=1"
 .collection-layout { display:grid; grid-template-columns:220px 1fr; gap:32px; max-width:1240px; margin:0 auto; padding:32px 20px 80px; }
 @media(max-width:767px){ .collection-layout { grid-template-columns:1fr; padding:16px 12px 100px; } }
 /* Filter sidebar */
-.filter-sidebar { }
+.filter-sidebar { position:sticky; top:80px; align-self:start; max-height:calc(100vh - 96px); overflow-y:auto; overscroll-behavior:contain; padding-right:8px; }
+/* "hidden" on body stops the sidebar from sticking; "clip" still hides sideways overflow */
+body { overflow-x:clip; }
+.filter-sidebar::-webkit-scrollbar { width:4px; }
+.filter-sidebar::-webkit-scrollbar-thumb { background:#ddd; border-radius:4px; }
 @media(max-width:767px){ .filter-sidebar { display:none; } }
 .filter-group { margin-bottom:28px; border-bottom:1px solid #e8e8e8; padding-bottom:24px; }
 .filter-group:last-child { border:none; }
@@ -67,11 +71,22 @@ src="https://www.facebook.com/tr?id=1870549064107037&ev=PageView&noscript=1"
 /* Mobile filter drawer */
 .mobile-filter-drawer { display:none; position:fixed; inset:0; z-index:300; }
 .mobile-filter-drawer.open { display:flex; }
-.mobile-filter-panel { background:#fff; width:280px; height:100%; overflow-y:auto; padding:20px; }
+.mobile-filter-panel { background:#fff; width:280px; height:100%; overflow-y:auto; padding:20px 20px 110px; }
 .mobile-filter-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
 .mobile-filter-title { font-size:14px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
 .mobile-filter-close { background:none; border:none; font-size:22px; cursor:pointer; line-height:1; }
 .mobile-filter-bg { flex:1; background:rgba(0,0,0,.4); }
+.filter-group { margin-bottom:18px; padding-bottom:16px; }
+.filter-group[hidden], .filter-option[hidden], .filter-clear[hidden] { display:none; }
+.filter-num { margin-left:auto; font-size:11px; font-weight:400; color:#999; }
+.filter-clear { display:block; background:none; border:none; padding:0; margin-bottom:16px; font-size:12px; font-weight:600; text-decoration:underline; cursor:pointer; font-family:inherit; }
+.filter-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.filter-chips .filter-group-title { width:100%; margin-bottom:4px; }
+.filter-chips .filter-option { width:auto; border:1px solid #ddd; border-radius:20px; padding:6px 13px; gap:6px; }
+.filter-chips .filter-check { display:none; }
+.filter-chips .filter-num { margin-left:0; }
+.filter-chips .filter-option.active { background:#000; border-color:#000; color:#fff; }
+.filter-chips .filter-option.active .filter-num { color:#bbb; }
 .footer-gray{background:#f5f2f0;border-top:1px solid #e8e8e8}
 .footer-top{padding:36px 20px 24px;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:40px}
 @media(max-width:767px){.footer-top{grid-template-columns:1fr 1fr;gap:24px}}
@@ -202,7 +217,7 @@ src="https://www.facebook.com/tr?id=1870549064107037&ev=PageView&noscript=1"
     </div>
     <div class="filter-group">
       <h3 class="filter-group-title">Price</h3>
-      <button class="filter-option" data-filter-group="price" data-filter-value="0-699"><span class="filter-check"></span>Under &#8377;699</button>
+      <button class="filter-option" data-filter-group="price" data-filter-value="0-699"><span class="filter-check"></span>Up to &#8377;699</button>
       <button class="filter-option" data-filter-group="price" data-filter-value="699-999"><span class="filter-check"></span>&#8377;699 &ndash; &#8377;999</button>
     </div>
   </aside>
@@ -246,7 +261,7 @@ src="https://www.facebook.com/tr?id=1870549064107037&ev=PageView&noscript=1"
     </div>
     <div class="filter-group">
       <h3 class="filter-group-title">Price</h3>
-      <button class="filter-option" data-filter-group="price" data-filter-value="0-699"><span class="filter-check"></span>Under &#8377;699</button>
+      <button class="filter-option" data-filter-group="price" data-filter-value="0-699"><span class="filter-check"></span>Up to &#8377;699</button>
       <button class="filter-option" data-filter-group="price" data-filter-value="699-999"><span class="filter-check"></span>&#8377;699 &ndash; &#8377;999</button>
     </div>
   </div>

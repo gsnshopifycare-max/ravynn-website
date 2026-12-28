@@ -990,19 +990,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const grid = document.querySelector('.new-popular-grid');
   const tabs = document.querySelectorAll('.new-popular-tab');
 
-  // Shirt colour: read from the name, with a list for names that do not mention it
-  const PHOTO_COLOURS = {
-    "ravynn-vintage-floral-oversized-t-shirt": 'black',
-    "ravynn-dr-doom-graphic-t-shirt-doomsday-edition-2026": 'black',
-    "god-of-thunder-all-father-edition": 'black',
-    "ravynn-god-emperor-doom-graphic-t-shirt-doomsday-edition-2026": 'white',
-    "ravynn-gt3-rs-blueprint-oversized-tee": 'white'
-  };
-  function shirtColour(p) {
-    const m = /\b(white|black)\b\s+(t-shirt|tee)/i.exec(p.title) || /\b(white|black)\b/i.exec(p.title);
-    return m ? m[1].toLowerCase() : PHOTO_COLOURS[p.handle] || '';
-  }
-
   // One white, one black, one white... whatever is left over follows at the end
   function alternateColours(list) {
     const white = list.filter(p => shirtColour(p) === 'white');
